@@ -1,0 +1,84 @@
+# Plots and conspiracies among the named people. Somebody with a reason makes a plan, brings in those they trust, and
+# carries it out, gives it up or is found out. What slips out is talked about in town and travels as any rumour does.
+# A plot of three or more is a conspiracy. Without this file nobody plots.
+schemaVersion: 1
+
+hatchPerMonth: 0.05             # chance that somebody who is ready for it and has a reason begins, before their character
+maxPerTown: 2                   # plots under way in a town at once
+readiness: 0.45                 # greed, daring and dishonesty weighed together, 0 to 1; below this nobody plots
+restMonths: 24                  # after a plot, before the same person begins another
+keepEnded: 200                  # ended plots that the state remembers; the history keeps all
+
+recruiting:
+  perMonth: 0.7                 # chance that a plot short of people sounds somebody out
+  accept: { base: 0.12, trust: 0.55, dishonesty: 0.45, reason: 0.25, caution: -0.35 }
+  most: 7
+
+secrecy:
+  perMember: 0.010              # suspicion that each member adds a month, more the more honest they are
+  perWitness: 0.05              # and each who knows of it without being in it
+  whispers: [0.25, 0.55]        # suspicion at which the town begins to talk, and then to name what is meant
+  betray: 0.18                  # chance a month that an honest witness goes to the guards
+  exposure: 0.10                # chance a month at full suspicion and a full watch
+  coldMonths: 18                # how long after the deed the guards may still find out who did it
+
+prison: { leader: 1080, member: 540 }   # days
+finedReputation: 25             # what a caravan master who is found out loses instead
+
+# reasons: who would, and against whom (src/library/plots/motives.ts). deed: what it does (src/library/plots/deeds.ts).
+kinds:
+  arson:
+    label: Arson
+    aim: burn down {target}
+    reasons: [let-go, rival-owner]
+    deed: { kind: fire }
+    people: 2
+    months: 5                   # of preparation with as many people as it takes
+    odds: 0.75
+    importance: 5
+  murder:
+    label: Murder
+    aim: kill {target}
+    reasons: [feud]
+    deed: { kind: killing }
+    people: 2
+    months: 6
+    odds: 0.65
+    importance: 5
+  embezzlement:
+    label: Embezzlement
+    aim: empty the treasury of {target}
+    reasons: [greed]
+    deed: { kind: theft, share: 0.35 }
+    people: 2
+    months: 7
+    odds: 0.7
+    importance: 5
+  granary-raid:
+    label: Granary raid
+    aim: break open the granary of {target}
+    reasons: [hunger]
+    deed: { kind: granary, share: 0.2 }
+    people: 3
+    months: 3
+    odds: 0.75
+    importance: 5
+  bandit-pact:
+    label: Pact with bandits
+    aim: sell the caravans of {target} to the bandits
+    reasons: [greed, out-of-work]
+    deed: { kind: bandits, bandits: 6 }
+    needsRoad: true
+    people: 2
+    months: 5
+    odds: 0.75
+    importance: 4
+  uprising:
+    label: Uprising
+    aim: turn {target} against its council
+    reasons: [out-of-work, hunger]
+    deed: { kind: uprising, share: 0.5 }
+    people: 4
+    months: 9
+    odds: 0.55
+    importance: 5

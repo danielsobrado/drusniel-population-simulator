@@ -1,0 +1,467 @@
+# The peoples of Ilondar. Written by scripts/import-ilondar.mjs from drusniel-world-builder: change them there.
+catalogId: ilondar-cultures-v1
+mapIds:
+  - ilondar-2026
+mapNames:
+  - Ilondar
+sourceMappings:
+  - sourceId: 0
+    targetType: none
+  - sourceId: 1
+    targetType: culture
+    targetKey: elenori
+  - sourceId: 2
+    targetType: seed
+    targetKey: serpent-peoples
+  - sourceId: 3
+    targetType: culture
+    targetKey: lumish
+  - sourceId: 4
+    targetType: seed
+    targetKey: jotunn
+  - sourceId: 5
+    targetType: seed
+    targetKey: draconic-remnant
+  - sourceId: 6
+    targetType: culture
+    targetKey: zuraldarr
+  - sourceId: 7
+    targetType: culture
+    targetKey: norths
+  - sourceId: 8
+    targetType: culture
+    targetKey: umbra-kori
+  - sourceId: 9
+    targetType: seed
+    targetKey: orc-peoples
+  - sourceId: 10
+    targetType: culture
+    targetKey: vondari
+  - sourceId: 11
+    targetType: culture
+    targetKey: contian
+  - sourceId: 12
+    targetType: seed
+    targetKey: rakhnid-broods
+  - sourceId: 13
+    targetType: seed
+    targetKey: goblin-peoples
+cultures:
+  lumish:
+    id: lumish
+    displayName: Lumish Heartlanders
+    status: core
+    azgaarCultureIds:
+      - 3
+    ancestryWeights:
+      human: 0.94
+      dwarf: 0.02
+      elf: 0.01
+      orc: 0.01
+      goblin: 0.01
+      other: 0.01
+    identity:
+      public: Civilization, faith, law, duty, and protection.
+      admired: Institutions genuinely protect people and sustain roads, courts, granaries, and defenses.
+      ugly: Institutional cruelty, privilege, provincial exploitation, and hiding moral failures in procedure.
+      internalLie: Empire and faith naturally act with one purpose.
+      outsiderMisconception: Every Lumish person is a zealot or willing servant of the center.
+    values:
+      - duty
+      - legal continuity
+      - public order
+      - service
+      - reputation
+      - protection of dependents
+  zuraldarr:
+    id: zuraldarr
+    displayName: Zuraldarr
+    status: core
+    azgaarCultureIds:
+      - 6
+    ancestryWeights:
+      human: 0.97
+      elf: 0.01
+      dwarf: 0.01
+      other: 0.01
+    identity:
+      public: Autonomy, ancestry, land, route knowledge, and household obligation.
+      admired: Community resilience, mountain knowledge, and institutions that preserve local voice.
+      ugly: Insular pressure, old grudges, patronage, and exclusion of outsiders.
+      internalLie: The Zuraldarr are completely independent and never needed outside powers.
+      outsiderMisconception: They are primitive hillfolk held back by superstition.
+    values:
+      - autonomy
+      - reciprocity
+      - ancestral obligation
+      - practical competence
+      - bounded hospitality
+      - land stewardship
+  contian:
+    id: contian
+    displayName: Contians
+    status: core
+    azgaarCultureIds:
+      - 11
+    ancestryWeights:
+      human: 0.95
+      elf: 0.01
+      dwarf: 0.01
+      goblin: 0.01
+      other: 0.02
+    identity:
+      public: Knowledge, discipline, measurement, and safety through controlled understanding.
+      admired: Exceptional scholarship, record keeping, research, and coordination.
+      ugly: Repression, censorship, surveillance, and the assumption expertise grants moral authority.
+      internalLie: Control makes dangerous knowledge safe.
+      outsiderMisconception: Contians are simply mad mages or universally loyal servants of the theocracy.
+    values:
+      - knowledge
+      - discipline
+      - legibility
+      - competence
+      - controlled risk
+      - institutional service
+  norths:
+    id: norths
+    displayName: Norths of Frostgard
+    status: core
+    azgaarCultureIds:
+      - 7
+    ancestryWeights:
+      human: 0.92
+      giant: 0.04
+      dwarf: 0.02
+      other: 0.02
+    identity:
+      public: Reputation, reciprocal obligation, endurance, and remembered debt.
+      admired: Communities survive through mutual obligation and leaders who must materially provide.
+      ugly: Feuds, harsh justice, inherited debts, raiding, and exclusion presented as toughness.
+      internalLie: Hardship automatically makes people stronger and more honest.
+      outsiderMisconception: The Norths are primitive barbarians without institutions.
+    values:
+      - reciprocity
+      - reputation
+      - endurance
+      - remembered debt
+      - hospitality
+      - leader competence
+  vondari:
+    id: vondari
+    displayName: Vondari of Stonehold
+    status: core
+    azgaarCultureIds:
+      - 10
+    ancestryWeights:
+      dwarf: 0.78
+      gnome: 0.18
+      human: 0.02
+      other: 0.02
+    identity:
+      public: Craft as proof, measurable competence, durable obligation, and responsibility for built things.
+      admired: Engineering excellence, apprenticeship, reliability, and demonstrated competence.
+      ugly: Institutional rigidity, guild exclusion, and deference to precedent even when systems fail.
+      internalLie: Correct methods do not fail when properly followed.
+      outsiderMisconception: The Vondari care only about gold, drink, and mining.
+    values:
+      - proof
+      - competence
+      - craft lineage
+      - durability
+      - accountability
+      - contractual memory
+  elenori:
+    id: elenori
+    displayName: Elenori
+    status: core
+    azgaarCultureIds:
+      - 1
+    ancestryWeights:
+      elf: 0.94
+      human: 0.02
+      darkElf: 0.01
+      other: 0.03
+    identity:
+      public: Stewardship, continuity, ecological memory, patience, and restraint.
+      admired: Deep ecological knowledge, preservation, long-term planning, and restraint.
+      ugly: Manipulation of memory, paternalism, and institutions deciding what others may know.
+      internalLie: Elenori history is continuous and preserved rather than curated.
+      outsiderMisconception: The Elenori are benevolent ancient sages who always know best.
+    values:
+      - stewardship
+      - continuity
+      - restraint
+      - ecological balance
+      - memory
+      - long horizons
+  umbra-kori:
+    id: umbra-kori
+    displayName: Umbra'kori
+    status: core
+    azgaarCultureIds:
+      - 8
+    ancestryWeights:
+      darkElf: 0.91
+      human: 0.01
+      elf: 0.01
+      goblin: 0.02
+      other: 0.05
+    identity:
+      public: Debt, secrecy, continuity, hierarchy, and duty to the Depths.
+      admired: They may literally protect the wider world through generations of containment and institutional memory.
+      ugly: Ruthless hierarchy, tribute, secrecy that enables abuse, and permanent-emergency politics.
+      internalLie: Darkness gave the Umbra'kori freedom and official history explains why they went below.
+      outsiderMisconception: They are servants of evil whose cruelty needs no political explanation.
+    values:
+      - continuity
+      - duty
+      - debt
+      - secrecy
+      - house obligation
+      - containment
+culturalSeeds:
+  serpent-peoples:
+    id: serpent-peoples
+    displayName: Serpent peoples
+    status: seed
+    azgaarCultureIds:
+      - 2
+    ancestry: serpent
+    rule: Treat as ancestry and historical seed, not a finished universal culture.
+  jotunn:
+    id: jotunn
+    displayName: Jotunn peoples
+    status: seed
+    azgaarCultureIds:
+      - 4
+    ancestry: giant
+    rule: Giant ancestry spans enemies, communities, treaty partners, and unrelated cultures.
+  draconic-remnant:
+    id: draconic-remnant
+    displayName: Draconic remnant
+    status: seed
+    azgaarCultureIds:
+      - 5
+    ancestry: draconic
+    rule: Preserve as a tiny obscure remnant; do not spend its narrative importance early.
+  orc-peoples:
+    id: orc-peoples
+    displayName: Orc peoples
+    status: seed
+    azgaarCultureIds:
+      - 9
+    ancestry: orc
+    rule: Orc is an ancestry, never one canonical culture.
+  rakhnid-broods:
+    id: rakhnid-broods
+    displayName: Rakhnid broods
+    status: seed
+    azgaarCultureIds:
+      - 12
+    ancestry: rakhnid
+    rule: Broods may develop unrelated customs and political systems; do not flatten them into a species stereotype.
+  goblin-peoples:
+    id: goblin-peoples
+    displayName: Goblin peoples
+    status: seed
+    azgaarCultureIds:
+      - 13
+    ancestry: goblin
+    rule: Goblin is an ancestry; many communities survive economically between stronger powers.
+regions:
+  lumeshire:
+    states:
+      - Lumeshire
+    setting: surface
+    towns:
+      lumish:
+        human: 93
+        dwarf: 2
+        elf: 1
+        orc: 2
+        goblin: 1
+        other: 1
+      orc-peoples:
+        orc: 72
+        human: 22
+        goblin: 5
+        other: 1
+      goblin-peoples:
+        goblin: 70
+        human: 22
+        orc: 7
+        other: 1
+      norths:
+        human: 98
+        dwarf: 1
+        other: 1
+  zuraldi:
+    states:
+      - Lumeshire
+    setting: surface
+    towns:
+      zuraldarr:
+        human: 97
+        elf: 1
+        dwarf: 1
+        other: 1
+  stonehold:
+    states:
+      - Ironpeak
+      - Stonehold
+      - Glimmerhold
+    setting: surface
+    towns:
+      vondari:
+        dwarf: 78
+        gnome: 18
+        human: 2
+        other: 2
+      orc-peoples:
+        orc: 85
+        dwarf: 9
+        goblin: 5
+        other: 1
+      umbra-kori:
+        darkElf: 84
+        dwarf: 10
+        goblin: 4
+        other: 2
+    delved:
+      - vondari
+  contia:
+    states:
+      - Contia
+      - Sunspire
+    setting: surface
+    towns:
+      contian:
+        human: 94
+        elf: 2
+        gnome: 1
+        dwarf: 1
+        goblin: 1
+        other: 1
+  frostgard:
+    states:
+      - Frostgard
+      - Stormgarde
+    setting: surface
+    towns:
+      norths:
+        human: 92
+        giant: 5
+        dwarf: 2
+        other: 1
+      jotunn:
+        giant: 82
+        human: 16
+        other: 2
+      contian:
+        human: 95
+        giant: 2
+        elf: 1
+        other: 2
+  elenoria:
+    states:
+      - Elenoria
+      - Alveria
+      - Vaeloria
+      - Thornvale
+    setting: canopy
+    towns:
+      elenori:
+        elf: 96
+        human: 2
+        other: 2
+  umbrakor:
+    states:
+      - Umbra'kor
+      - Umbrakor
+      - Duskwatch
+      - Nightsong
+      - Netheris
+      - Ravenshadow
+    setting: underground
+    towns:
+      umbra-kori:
+        darkElf: 92
+        goblin: 3
+        rakhnid: 2
+        dwarf: 1
+        human: 1
+        other: 1
+      elenori:
+        elf: 70
+        darkElf: 27
+        other: 3
+  grukmar:
+    states:
+      - Grukmar
+    setting: surface
+    towns:
+      goblin-peoples:
+        goblin: 74
+        orc: 16
+        rakhnid: 4
+        human: 3
+        darkElf: 2
+        other: 1
+      orc-peoples:
+        orc: 76
+        goblin: 17
+        giant: 3
+        human: 2
+        other: 2
+      rakhnid-broods:
+        rakhnid: 84
+        goblin: 12
+        orc: 3
+        other: 1
+      jotunn:
+        giant: 78
+        orc: 13
+        goblin: 7
+        other: 2
+      umbra-kori:
+        darkElf: 72
+        goblin: 18
+        orc: 7
+        other: 3
+  wyrmreach:
+    states:
+      - Wyrmreach
+    setting: surface
+    towns:
+      orc-peoples:
+        orc: 82
+        goblin: 9
+        giant: 4
+        human: 3
+        other: 2
+      goblin-peoples:
+        goblin: 78
+        orc: 15
+        rakhnid: 3
+        human: 2
+        other: 2
+      jotunn:
+        giant: 85
+        orc: 10
+        human: 3
+        other: 2
+      rakhnid-broods:
+        rakhnid: 88
+        goblin: 8
+        orc: 3
+        other: 1
+      serpent-peoples:
+        serpent: 90
+        orc: 5
+        human: 3
+        other: 2
+      contian:
+        human: 88
+        orc: 6
+        goblin: 4
+        other: 2

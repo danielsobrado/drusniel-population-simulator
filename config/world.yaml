@@ -1,0 +1,20 @@
+# How a map is read: size classes of towns, and which roads and sea lanes join them.
+schemaVersion: 1
+
+# Worldbuilding size classes.
+# A settlement belongs to the first class whose maxPopulation it is below.
+classification:
+  - { id: named-village, label: Named village, maxPopulation: 1000 }
+  - { id: small-town,    label: Small town,    maxPopulation: 3000 }
+  - { id: town,          label: Town,          maxPopulation: 8000 }
+  - { id: large-town,    label: Large town,    maxPopulation: 15000 }
+  - { id: city,          label: City,          maxPopulation: 25000 }
+  - { id: major-city,    label: Major city,    maxPopulation: null }   # null = no upper bound
+
+connectivity:
+  landRouteGroups: [roads, trails]
+  seaRouteGroups: [searoutes]
+  # Fallback when a route point carries no cell id: a point this close (map px) to a
+  # settlement counts as passing through it, flagged as a coordinate match.
+  coordinateTolerance: 1.5
+  nearbyCount: 5             # nearest settlements listed per settlement (proximity only)
