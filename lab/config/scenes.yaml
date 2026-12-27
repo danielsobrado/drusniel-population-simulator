@@ -34,7 +34,7 @@ scenes:
     description: Longhouses under the pines, and few roads between them.
     scope: { type: state, name: Frostgard, most: 6 }
     seed: 3
-    days: 330
+    days: 390
   - id: eternal-woods
     label: Towns under the great trees
     description: Elenoria, where people live long and remember longer.

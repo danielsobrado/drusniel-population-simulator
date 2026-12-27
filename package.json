@@ -35,7 +35,9 @@
     "update:libraries": "node scripts/update-libraries.mjs",
     "check:libraries": "node scripts/check-libraries.mjs",
     "dev": "npm --prefix lab run dev",
-    "build:app": "npm --prefix lab run build",
+    "build:app": "npm --prefix lab run build && node scripts/add-notices.mjs",
+    "predeploy": "npm run build:app",
+    "deploy": "gh-pages -d lab/dist -b gh-pages --nojekyll",
     "build:lib": "npm run generate:config && vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json",
     "prepare": "npm run build:lib",
     "preview": "npm --prefix lab run preview",
@@ -47,6 +49,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
+    "gh-pages": "^6.3.0",
     "typescript": "7.0.2",
     "vite": "8.2.1",
     "vitest": "4.1.11",

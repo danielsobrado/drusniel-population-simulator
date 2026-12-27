@@ -54,7 +54,7 @@ export class PeoplePanel implements Panel {
       ...(row.alive ? [h('h3', {}, 'Talk'), answer, h('div.chips', {}, ...QUESTIONS.map((q) => h('button.chip', { onclick: () => void ask(q) }, q))), form] : []),
       ...(plots.length === 0 ? [] : [h('h3', {}, 'Secrets'), ...plots.map(({ plot }) => h('button.row.is-link', { onclick: () => lab.show({ kind: 'plot', id: plot.id }) },
         h('span.row-main', {}, `${words(plot.aim)}`), h('span.row-meta', {}, plot.members.some((m) => m.personId === id) ? 'Is in it' : plot.target.id === id ? 'It is aimed at them' : 'Knows of it'), icon('chevron')))]),
-      ...(relationships.length === 0 ? [] : [h('h3', {}, 'Family and others'), ...relationships.slice(0, 24).map((t) => personLink(lab, t.with, t.name, `${TIES[t.kind]?.[t.direction === 'from' ? 0 : 1] ?? words(t.kind)}${t.alive ? '' : ', dead'}${t.until ? ', in the past' : ''}`))]),
+      ...(relationships.length === 0 ? [] : [h('h3', {}, 'Family and others'), ...relationships.slice(0, 24).map((t) => t.with.startsWith('business:') ? h('div.row', {}, h('span.row-main', {}, t.name), h('span.row-meta', {}, t.until ? 'Worked there' : 'Works there')) : personLink(lab, t.with, t.name, `${TIES[t.kind]?.[t.direction === 'from' ? 0 : 1] ?? words(t.kind)}${t.alive ? '' : ', dead'}${t.until ? ', in the past' : ''}`))]),
       ...(knowledge.length === 0 ? [] : [h('h3', {}, 'What they have heard'), h('ul.plain', {}, ...knowledge.slice(-8).reverse().map((k) => h('li', {}, `${k.event} `, h('span.row-meta', {}, `${k.how}, ${k.learned}${k.wouldTell ? '' : '. Would not tell'}`))))]),
       h('h3', {}, 'Their life'),
       h('p.row-meta', {}, `Born ${identity.born} in ${identity.birthplace}.`),

@@ -2,16 +2,16 @@
 
 Simulates the towns of an [Azgaar](https://azgaar.github.io/Fantasy-Map-Generator/) map in the browser: people with names, families and work, harvests and hunger, trade and bandits, rumours that travel with the caravans, and plots and conspiracies that ripen or are found out. Everything that happens has a cause you can follow. The same seed always gives the same history.
 
+**Try it:** [danielsobrado.github.io/drusniel-population-simulator](https://danielsobrado.github.io/drusniel-population-simulator/)
+
 It is two things:
 
 - **A library**, `@drusniel/population-simulator`: plain TypeScript without dependencies, for a page, a worker or Node. It knows nothing of how a town looks.
-- **A Lab** that shows the towns of Ilondar with the other Drusniel libraries: [houses](https://github.com/danielsobrado/drusniel-procedural-houses), [people](https://github.com/danielsobrado/drusniel-procedural-npc), [valleys](https://github.com/danielsobrado/drusniel-procedural-valleys) and [stones](https://github.com/danielsobrado/drusniel-procedural-stones).
+- **A Lab** that shows the towns of Ilondar with the other Drusniel libraries: [houses](https://github.com/danielsobrado/drusniel-procedural-houses), [people](https://github.com/danielsobrado/drusniel-npcs), [valleys](https://github.com/danielsobrado/drusniel-procedural-valleys) and [stones](https://github.com/danielsobrado/drusniel-procedural-stones).
 
-![Winchwark in winter: who plots in it, and the strip of time below](docs/images/lab-town.jpg)
+![Six towns of Ilondar: Contia among birches, Frostgard in snow and Elenoria seen from above, Lumeshire, Umbra'kor under the ground, and Grukmar](docs/images/lab-cities.jpg)
 
-| Where a rumour has come | A town of Umbra'kor on a phone |
-|---|---|
-| ![A rumour on the map of Wyrmreach](docs/images/lab-rumour.jpg) | ![Plots in Metasadhell](docs/images/lab-phone.jpg) |
+![Life in the towns: plots under way in Winchwark, a rumour spreading over the map, the life of a fisher who gave up a plot, and people at the wells of Frostgard and Elenoria](docs/images/lab-lives.jpg)
 
 ## The Lab
 
@@ -56,6 +56,37 @@ The Lab asks each library what it has when it starts, and dresses towns by meani
 | `npm run update:libraries` | pins their newest commits; then `npm run install:lab` |
 | `npm run check:libraries` | lists what each offers and which wishes fall back to something else |
 
+## The world it plays in
+
+Ilondar is the world of the Drusniel story, told in chapters at [drusniel.com](https://www.drusniel.com/). The simulator takes its towns, borders and roads from the map of Ilondar, and each realm brings its own peoples, houses and land:
+
+| Realm | In the Lab | Lore |
+|---|---|---|
+| Lumeshire | Timber-framed towns among the grain | [Read](https://www.drusniel.com/en/category/lumeshire/) |
+| Elenoria | Round houses with green roofs in the Eternal Woods | [Read](https://www.drusniel.com/en/category/elenoria/) |
+| Umbra'kor | Lit windows in a cavern of glowing fungus | [Read](https://www.drusniel.com/en/category/umbrakor/) |
+| Frostgard | Pine roads and snow | [Read](https://www.drusniel.com/en/category/frostgard/) |
+| Stonehold | Mountain passes and granite | [Read](https://www.drusniel.com/en/category/stonehold/) |
+| Contia | Birches by the water | [Read](https://www.drusniel.com/en/category/contian/) |
+| Grukmar | Clans of orcs and goblins in the bog marches | [Read](https://www.drusniel.com/en/category/grukmar/) |
+| Wyrmreach | Gray crust and red stone | [Read](https://www.drusniel.com/en/category/wyrmreach/) |
+
+More of it: [all of Ilondar](https://www.drusniel.com/en/category/ilondar/) and [its magic](https://www.drusniel.com/magic-in-ilondar/). What people do here is made by the simulation and is not part of the story.
+
+## Other Drusniel projects
+
+| Project | What it is | Links |
+|---|---|---|
+| Lore | The world of Drusniel: its story, realms and peoples | [Site](https://www.drusniel.com/) · [Code](https://github.com/danielsobrado/drusniel) |
+| Gods' End | A third-person exploration demo in the browser, set in that world | [Play](https://gods-end.com/) · [Code](https://github.com/danielsobrado/drusniel-gods-end) |
+| World Builder | Three.js WebGPU RPG world builder, editor and simulation on Azgaar maps | [Code](https://github.com/danielsobrado/drusniel-world-builder) |
+| Stones | Boulders, cliffs, spires and carved rocks | [Lab](https://danielsobrado.github.io/drusniel-procedural-stones/) · [Code](https://github.com/danielsobrado/drusniel-procedural-stones) |
+| Houses | Medieval houses, towers, gates, walls and street props | [Lab](https://danielsobrado.github.io/drusniel-procedural-houses/) · [Code](https://github.com/danielsobrado/drusniel-procedural-houses) |
+| Textures | Layered procedural materials, with PBR export | [Lab](https://danielsobrado.github.io/drusniel-procedural-textures/) · [Code](https://github.com/danielsobrado/drusniel-procedural-textures) |
+| Valleys | Grass, trees, undergrowth and whole planted valleys | [Lab](https://danielsobrado.github.io/drusniel-procedural-valleys/) · [Code](https://github.com/danielsobrado/drusniel-procedural-valleys) |
+| NPCs | Medieval townsfolk of six races, plus animals and monsters | [Code](https://github.com/danielsobrado/drusniel-npcs) |
+| Population Simulator | Deterministic town simulation of people, trade, rumours and plots *(this project)* | [Lab](https://danielsobrado.github.io/drusniel-population-simulator/) · [Code](https://github.com/danielsobrado/drusniel-population-simulator) |
+
 ## Working on it
 
 | Command | What it does |
@@ -63,6 +94,7 @@ The Lab asks each library what it has when it starts, and dresses towns by meani
 | `npm test`, `npm run test:lab` | the library, and the layout of towns |
 | `npm run verify` | configuration, both suites and both builds |
 | `npm run pack:check` | packs the library, installs it elsewhere and plays a month |
+| `npm run deploy` | builds the Lab and publishes it to GitHub Pages |
 | `npm run import:ilondar -- <drusniel-world-builder>` | takes over the map and peoples of Ilondar again |
 
 `config/` holds every number of the simulation and `lab/config/` those of the Lab. `src/library/` is written by hand, except `src/config/*.generated.json`, which `npm run generate:config` makes from the YAML.

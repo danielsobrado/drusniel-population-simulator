@@ -211,10 +211,11 @@ export class TownScene {
     if (newcomers.length > 0) void this.crowd.fill(newcomers, { ...this.quality, others: 0 }, () => undefined);
   }
 
-  /** Lets the next design be drawn. */
-  public revealNext(): void {
+  /** Lets the next design be drawn; false once all are. */
+  public revealNext(): boolean {
     const next = this.unseen.shift();
     if (next) next.visible = true;
+    return next !== undefined;
   }
 
   public update(seconds: number, camera: Camera): void {
@@ -236,6 +237,15 @@ export class TownScene {
 
   public get peopleShown(): readonly string[] {
     return this.crowd?.known ?? [];
+  }
+
+  /** Whether nothing stands between two places on the ground, and on neither. */
+  public clear(from: { readonly x: number; readonly z: number }, to: { readonly x: number; readonly z: number }): boolean {
+    for (let i = 1; i <= 8; i += 1) {
+      const [x, z] = [from.x + ((to.x - from.x) * i) / 8, from.z + ((to.z - from.z) * i) / 8];
+      for (const { lot } of this.standing.values()) if (toLot(lot, x, z) < 0.6) return false;
+    }
+    return true;
   }
 
   /** The building that covers a place on the ground. */

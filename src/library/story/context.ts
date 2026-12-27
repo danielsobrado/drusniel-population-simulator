@@ -141,12 +141,22 @@ export class Storyteller {
     return this.archive.query({ person: id }).map((e) => this.event(e, id));
   }
 
+  /** People are tied to where they work as well; one that has closed is known by its kind alone. */
+  private workplace(id: string): string {
+    for (const town of this.towns.values()) {
+      const found = town.society.businesses.find((b) => b.id === id);
+      if (found) return found.name;
+    }
+    const kind = id.startsWith('business:') ? id.split(':')[3] : undefined;
+    return kind ? `A ${kind.replaceAll('-', ' ')} that has closed` : id;
+  }
+
   private relationships(id: string): StoryTie[] {
     return sortBy(this.ties.of(id, undefined, { ended: true }), (t) => t.since).map((t) => {
       const other = otherEnd(t, id);
       const person = this.people.get(other);
       return {
-        kind: t.kind, direction: t.a === id ? 'from' : 'to', with: other, name: person ? `${person.name} ${person.family}` : other, alive: Boolean(person?.alive),
+        kind: t.kind, direction: t.a === id ? 'from' : 'to', with: other, name: person ? `${person.name} ${person.family}` : this.workplace(other), alive: Boolean(person?.alive),
         since: this.label(t.since), until: t.until === null ? null : this.label(t.until), trust: t.trust, origin: t.origin
       };
     });

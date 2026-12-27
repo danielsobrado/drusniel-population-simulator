@@ -191,6 +191,13 @@ export class TownStage {
     const isBuilding = this.town?.buildingOf(id) !== null;
     const target = new Vector3(place.x, isBuilding ? (this.town!.groundHeight + place.y) / 2 : place.y - 0.7, place.z);
     const away = this.camera.position.clone().sub(this.controls.target).setY(0).normalize().multiplyScalar(isBuilding ? 22 : 8).setY(isBuilding ? 10 : 2.6);
+    if (!isBuilding) {
+      // Turns until no house stands between, starting with the side one looks from already.
+      const up = new Vector3(0, 1, 0);
+      const free = [0, 1, -1, 2, -2, 3, -3, 4].map((n) => away.clone().applyAxisAngle(up, (n * Math.PI) / 4)).find((side) => this.town!.clear(target, target.clone().add(side)));
+      if (free) away.copy(free);
+      else away.set(away.x * 0.4, 7, away.z * 0.4);
+    }
     this.controls.target.copy(target);
     this.camera.position.copy(target).add(away);
     this.controls.update();
@@ -301,7 +308,7 @@ export class TownStage {
       const { valleys } = this.providers;
       this.camera.position.y = Math.max(this.camera.position.y, valleys.world.heightAt(this.camera.position.x, this.camera.position.z) + 1.2);
       this.camera.updateMatrixWorld();
-      this.town.revealNext();
+      if (!this.town.revealNext()) this.canvasHost.dataset.town = 'whole';
       this.town.update(seconds, this.camera);
       valleys.update(this.camera, seconds, this.controls.target);
       valleys.draw(this.camera);
