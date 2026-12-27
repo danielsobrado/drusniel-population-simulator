@@ -2,10 +2,12 @@
 
 Simulates the towns of an [Azgaar](https://azgaar.github.io/Fantasy-Map-Generator/) map in the browser: people with names, families and work, harvests and hunger, trade and bandits, rumours that travel with the caravans, and plots and conspiracies that ripen or are found out. Everything that happens has a cause you can follow. The same seed always gives the same history.
 
+**Try it:** [danielsobrado.github.io/drusniel-population-simulator](https://danielsobrado.github.io/drusniel-population-simulator/)
+
 It is two things:
 
 - **A library**, `@drusniel/population-simulator`: plain TypeScript without dependencies, for a page, a worker or Node. It knows nothing of how a town looks.
-- **A Lab** that shows the towns of Ilondar with the other Drusniel libraries: [houses](https://github.com/danielsobrado/drusniel-procedural-houses), [people](https://github.com/danielsobrado/drusniel-procedural-npc), [valleys](https://github.com/danielsobrado/drusniel-procedural-valleys) and [stones](https://github.com/danielsobrado/drusniel-procedural-stones).
+- **A Lab** that shows the towns of Ilondar with the other Drusniel libraries: [houses](https://github.com/danielsobrado/drusniel-procedural-houses), [people](https://github.com/danielsobrado/drusniel-npcs), [valleys](https://github.com/danielsobrado/drusniel-procedural-valleys) and [stones](https://github.com/danielsobrado/drusniel-procedural-stones).
 
 ![Winchwark in winter: who plots in it, and the strip of time below](docs/images/lab-town.jpg)
 
@@ -55,6 +57,20 @@ The Lab asks each library what it has when it starts, and dresses towns by meani
 | `npm run update:libraries -- --check` | says which libraries are behind |
 | `npm run update:libraries` | pins their newest commits; then `npm run install:lab` |
 | `npm run check:libraries` | lists what each offers and which wishes fall back to something else |
+
+## Other Drusniel projects
+
+| Project | What it is | Links |
+|---|---|---|
+| Lore | The world of Drusniel: its story, realms and peoples | [Site](https://www.drusniel.com/) · [Code](https://github.com/danielsobrado/drusniel) |
+| Gods' End | A third-person exploration demo in the browser, set in that world | [Play](https://gods-end.com/) · [Code](https://github.com/danielsobrado/drusniel-gods-end) |
+| World Builder | Three.js WebGPU RPG world builder, editor and simulation on Azgaar maps | [Code](https://github.com/danielsobrado/drusniel-world-builder) |
+| Stones | Boulders, cliffs, spires and carved rocks | [Lab](https://danielsobrado.github.io/drusniel-procedural-stones/) · [Code](https://github.com/danielsobrado/drusniel-procedural-stones) |
+| Houses | Medieval houses, towers, gates, walls and street props | [Lab](https://danielsobrado.github.io/drusniel-procedural-houses/) · [Code](https://github.com/danielsobrado/drusniel-procedural-houses) |
+| Textures | Layered procedural materials, with PBR export | [Lab](https://danielsobrado.github.io/drusniel-procedural-textures/) · [Code](https://github.com/danielsobrado/drusniel-procedural-textures) |
+| Valleys | Grass, trees, undergrowth and whole planted valleys | [Lab](https://danielsobrado.github.io/drusniel-procedural-valleys/) · [Code](https://github.com/danielsobrado/drusniel-procedural-valleys) |
+| NPCs | Medieval townsfolk of six races, plus animals and monsters | [Code](https://github.com/danielsobrado/drusniel-npcs) |
+| Population Simulator | Deterministic town simulation of people, trade, rumours and plots *(this project)* | [Lab](https://danielsobrado.github.io/drusniel-population-simulator/) · [Code](https://github.com/danielsobrado/drusniel-population-simulator) |
 
 ## Working on it
 
