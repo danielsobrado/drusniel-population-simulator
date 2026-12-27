@@ -2,7 +2,7 @@
 import { createFootprint, type HouseRecipe } from '@drusniel/procedural-house';
 import { createHouseRecipe, HOUSE_PRESETS } from '@drusniel/procedural-house/presets';
 import {
-  createGroundContact, createHouse, createHouseBuilder, createHouseCrowd, HOUSE_LOOKS, HOUSE_SHADOW_LAYER, HOUSE_WEATHER, houseLook,
+  createGroundContact, createHouse, createHouseBuilder, createHouseCrowd, HOUSE_LOOKS, HOUSE_SHADOW_LAYER, HOUSE_WEATHER, houseLook, setHouseTextureBase,
   type HouseBuilder, type HouseCopy, type HouseCrowd, type HouseLookId, type HouseObject
 } from '@drusniel/procedural-house/three';
 import type { DirectionalLight, Object3D } from 'three/webgpu';
@@ -59,6 +59,8 @@ export class HouseProvider {
   private readonly built = new Map<string, Promise<BuiltDesign>>();
 
   public constructor(workers: number) {
+    // The package leaves the grain of its stone to whoever serves the page, which need not be at the root of its site.
+    setHouseTextureBase(new URL('textures/', document.baseURI).href);
     this.builder = createHouseBuilder({
       createWorker: () => new Worker(new URL('@drusniel/procedural-house/worker', import.meta.url), { type: 'module' }),
       workers,
