@@ -1,6 +1,6 @@
 /** What the installed libraries offer against what the dressing wishes for. */
 import { DRESSING } from '../town/dressing';
-import { designsFor, houseCatalogue } from './providers/houses';
+import { designsFor, houseCatalogue } from './providers/catalogue';
 import { peopleCatalogue } from './providers/people';
 import { stoneCatalogue } from './providers/stones';
 import { valleyCatalogue } from './providers/valleys';

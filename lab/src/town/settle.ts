@@ -15,6 +15,8 @@ const CAVERN = 78;
 const PATH_CELLS = 3;
 
 const smooth = (t: number): number => t * t * (3 - 2 * t);
+/** Whether a place is farther than so many metres from the middle. Asked for millions of places, where `Math.hypot` takes most of the time. */
+const beyond = (x: number, z: number, metres: number): boolean => x * x + z * z > metres * metres;
 const clamp = (t: number): number => Math.min(1, Math.max(0, t));
 
 /** The recipe of a valley wide and calm enough for a town of this size. Its stream would run through the houses, so it has none. */
@@ -45,7 +47,8 @@ function level(ground: GroundMap, reach: number): { ground: GroundMap; height: n
   for (let r = 0; r < rows; r += 1) {
     for (let c = 0; c < resolution; c += 1) {
       const i = r * resolution + c;
-      const far = Math.hypot(originX + c * stepX, originZ + r * stepZ);
+      const [x, z] = [originX + c * stepX, originZ + r * stepZ];
+      const far = Math.sqrt(x * x + z * z);
       const share = smooth(clamp((far - reach - 6) / BLEND));
       heights[i] = height + (form[i * 4] + form[i * 4 + 1] - height) * share;
       lowest = Math.min(lowest, heights[i]);
@@ -55,7 +58,7 @@ function level(ground: GroundMap, reach: number): { ground: GroundMap; height: n
   for (let r = 0; r < rows; r += 1) {
     for (let c = 0; c < resolution; c += 1) {
       const i = r * resolution + c;
-      if (Math.hypot(originX + c * stepX, originZ + r * stepZ) > reach + 8 + BLEND) continue;
+      if (beyond(originX + c * stepX, originZ + r * stepZ, reach + 8 + BLEND)) continue;
       const [w, e] = [heights[r * resolution + Math.max(0, c - 1)], heights[r * resolution + Math.min(resolution - 1, c + 1)]];
       const [n, s] = [heights[Math.max(0, r - 1) * resolution + c], heights[Math.min(rows - 1, r + 1) * resolution + c]];
       const whole = Math.floor(heights[i]);
@@ -74,7 +77,7 @@ function clearGrass(ground: GroundMap, near: Nearby, reach: number): GroundMap {
   for (let r = 0; r < rows; r += 1) {
     for (let c = 0; c < resolution; c += 1) {
       const [x, z] = [originX + (c * size) / (resolution - 1), originZ + (r * length) / (rows - 1)];
-      if (Math.hypot(x, z) > reach + 8) continue;
+      if (beyond(x, z, reach + 8)) continue;
       const off = Math.min(near.street(x, z), near.wall(x, z));
       const i = (r * resolution + c) * 4 + 3;
       surface[i] *= clamp((off - 0.2) / 1.6) * 0.75;
@@ -90,11 +93,11 @@ function treadStreets({ size, length, originX, originZ }: GroundMap, near: Nearb
     const z = originZ + ((r + 0.5) * length) / rows;
     for (let c = 0; c < columns; c += 1) {
       const x = originX + ((c + 0.5) * size) / columns;
-      if (Math.hypot(x, z) > reach + 14) continue;
+      if (beyond(x, z, reach + 14)) continue;
       const rough = fray(x, z);
       const street = 1 - clamp((near.street(x, z) + rough + 0.7) / 0.9);
       // The strip that feet and rain wear round every house.
-      const yard = 0.55 * (1 - clamp((near.wall(x, z) + rough) / 1.3));
+      const yard = street >= 0.55 ? 0 : 0.55 * (1 - clamp((near.wall(x, z) + rough) / 1.3));
       values[r * columns + c] = Math.round(255 * Math.max(street, yard));
     }
   }
@@ -108,7 +111,7 @@ function wiped(map: { readonly columns: number; readonly rows: number; readonly 
   const stride = values.length / (columns * rows);
   for (let r = 0; r < rows; r += 1) {
     for (let c = 0; c < columns; c += 1) {
-      if (Math.hypot(originX + ((c + 0.5) * size) / columns, originZ + ((r + 0.5) * length) / rows) < reach) values.fill(0, (r * columns + c) * stride, (r * columns + c + 1) * stride);
+      if (!beyond(originX + ((c + 0.5) * size) / columns, originZ + ((r + 0.5) * length) / rows, reach)) values.fill(0, (r * columns + c) * stride, (r * columns + c + 1) * stride);
     }
   }
   return values;
@@ -125,7 +128,7 @@ export function settleTown(meshes: ValleyMeshes, layout: TownLayout, street: str
   const ground = clearGrass(levelled.ground, near, reach);
   const before = valley.ground;
   const keeps = (kind: keyof typeof ROOM, x: number, z: number): boolean => {
-    if (Math.hypot(x, z) > reach + 8) return true;
+    if (beyond(x, z, reach + 8)) return true;
     const [walls, streets] = ROOM[kind];
     return near.street(x, z) > streets && near.wall(x, z) > walls;
   };
@@ -134,7 +137,7 @@ export function settleTown(meshes: ValleyMeshes, layout: TownLayout, street: str
     for (let i = 0; i < items.length; i += PLACEMENT_STRIDE) {
       const [x, y, z] = [items[i], items[i + 1], items[i + 2]];
       if (!keeps(kind, x, z)) continue;
-      const lift = Math.hypot(x, z) > reach + 8 + BLEND ? 0 : groundHeight(ground, x, z) - groundHeight(before, x, z);
+      const lift = beyond(x, z, reach + 8 + BLEND) ? 0 : groundHeight(ground, x, z) - groundHeight(before, x, z);
       out.push(x, y + lift, z);
       for (let k = i + 3; k < i + PLACEMENT_STRIDE; k += 1) out.push(items[k]);
     }

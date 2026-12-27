@@ -54,6 +54,7 @@ The Lab asks each library what it has when it starts, and dresses towns by meani
 |---|---|
 | `npm run update:libraries -- --check` | says which libraries are behind |
 | `npm run update:libraries` | pins their newest commits; then `npm run install:lab` |
+| `npm run measure:houses` | measures the house designs after such an update, so that towns are laid out before their houses are built; a test says when it is due |
 | `npm run check:libraries` | lists what each offers and which wishes fall back to something else |
 
 ## The world it plays in

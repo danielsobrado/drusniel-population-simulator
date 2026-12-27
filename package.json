@@ -33,6 +33,7 @@
     "check:config": "node scripts/generate-config.mjs --check",
     "import:ilondar": "node scripts/import-ilondar.mjs",
     "update:libraries": "node scripts/update-libraries.mjs",
+    "measure:houses": "node scripts/measure-houses.mjs",
     "check:libraries": "node scripts/check-libraries.mjs",
     "dev": "npm --prefix lab run dev",
     "build:app": "npm --prefix lab run build && node scripts/add-notices.mjs",

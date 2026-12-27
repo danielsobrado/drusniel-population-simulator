@@ -77,16 +77,18 @@ export function layStreets(seed: string, reach: number): Street[] {
 
 /** Metres from a place to the nearest street or the plaza; below 0 on them. */
 export function toStreet(streets: readonly Pick<Street, 'points'>[], x: number, z: number): number {
-  let best = Math.hypot(x, z) - PLAZA;
+  // Squares are compared and one root taken: hundreds of thousands of places ask, and `Math.hypot` is slow.
+  let nearest = Infinity;
   for (const { points } of streets) {
     for (let i = 1; i < points.length; i += 1) {
       const [a, b] = [points[i - 1], points[i]];
       const [dx, dz] = [b.x - a.x, b.z - a.z];
       const share = Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz)));
-      best = Math.min(best, Math.hypot(x - a.x - dx * share, z - a.z - dz * share) - STREET_HALF);
+      const [offX, offZ] = [x - a.x - dx * share, z - a.z - dz * share];
+      nearest = Math.min(nearest, offX * offX + offZ * offZ);
     }
   }
-  return best;
+  return Math.min(Math.sqrt(x * x + z * z) - PLAZA, Math.sqrt(nearest) - STREET_HALF);
 }
 
 /** From a place on a street to where that street leaves another, and so on to the plaza. */

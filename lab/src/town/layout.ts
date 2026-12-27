@@ -47,7 +47,8 @@ export function toLot({ x, z, yaw, extent }: Lot, px: number, pz: number): numbe
   const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
   const [dx, dz] = [px - x, pz - z];
   const [lx, lz] = [dx * cos - dz * sin, dx * sin + dz * cos];
-  return Math.hypot(Math.max(extent.minX - lx, 0, lx - extent.maxX), Math.max(extent.minZ - lz, 0, lz - extent.maxZ));
+  const [offX, offZ] = [Math.max(extent.minX - lx, 0, lx - extent.maxX), Math.max(extent.minZ - lz, 0, lz - extent.maxZ)];
+  return Math.sqrt(offX * offX + offZ * offZ);
 }
 
 const corners = (lot: Lot): Point[] => {

@@ -3,6 +3,8 @@ import { DEFAULT_CONFIG, SimulationHost } from '@drusniel/population-simulator';
 import { generateValley, groundHeight } from '@drusniel/procedural-valleys';
 import { findValley } from '@drusniel/procedural-valleys';
 import { expect, test } from 'vitest';
+import measured from '../src/config/extents.generated.json';
+import { housesToMeasure, measuredFor } from '../src/scene/measured';
 import { merge, realmOf } from '../src/town/dressing';
 import { collide, layTown, toLot } from '../src/town/layout';
 import { planTown } from '../src/town/plan';
@@ -110,4 +112,9 @@ test('overrides reach any depth and leave the rest', () => {
   const base = { land: { relief: 10, size: 5 }, seed: 1 };
   expect(merge(base, { land: { relief: 30 } })).toEqual({ land: { relief: 30, size: 5 }, seed: 1 });
   expect(base.land.relief).toBe(10);
+});
+
+test('the sizes of all houses are measured for this library; else run npm run measure:houses', () => {
+  expect(measured.basis).toEqual(measuredFor());
+  expect(Object.keys(measured.sizes).sort()).toEqual(housesToMeasure().map((h) => h.key).sort());
 });

@@ -1,13 +1,14 @@
 /** One town: its houses along its streets, its valley, its boulders and its people. */
 import type { TownView } from '@drusniel/population-simulator';
-import { Group, type Camera, type Object3D, type Scene } from 'three/webgpu';
+import { Group, type Camera, type PerspectiveCamera, type Scene } from 'three/webgpu';
 import type { Quality, Realm } from '../town/dressing';
 import { DRESSING } from '../town/dressing';
 import { findLot, layTown, toLot, type Lot, type TownLayout } from '../town/layout';
 import { planTown, type PlannedBuilding, type TownPlan } from '../town/plan';
 import { dice } from '../town/random';
 import { pointAt, streetLength } from '../town/streets';
-import { designsFor, firstKnown, houseCatalogue, type BuiltDesign, type HouseCrowd, type HouseProvider } from './providers/houses';
+import { designsFor, firstKnown, houseCatalogue } from './providers/catalogue';
+import { knownExtent, type BuiltDesign, type HouseCrowd, type HouseProvider } from './providers/houses';
 import type { PeopleProvider } from './providers/people';
 import { stoneCatalogue, type StoneProvider } from './providers/stones';
 import type { ValleyProvider } from './providers/valleys';
@@ -30,20 +31,23 @@ export type Progress = (text: string) => void;
 
 export class TownScene {
   private readonly object = new Group();
-  private readonly buildings = new Group();
-  private houses: HouseCrowd[] = [];
+  /** By design. */
+  private houses = new Map<string, HouseCrowd>();
   private furniture: HouseCrowd[] = [];
+  /** Stand already, but without shaders to draw them. */
+  private unseen: HouseCrowd[] = [];
+  private revealing = false;
+  /** Designs that were seen, so that further copies need no wait. */
+  private readonly seen = new Set<string>();
+  private building = true;
   private readonly standing = new Map<string, Standing>();
   private readonly designs = new Map<string, BuiltDesign>();
   private layout: TownLayout | null = null;
   private crowd: TownCrowd | null = null;
   private plan: TownPlan;
   private gone = false;
-  /** Shaders are made when something is first drawn, so the houses come in one after another. */
-  private unseen: Object3D[] = [];
 
   public constructor(private readonly providers: Providers, private view: TownView, private readonly realmId: string, private readonly quality: Quality) {
-    this.object.add(this.buildings);
     this.plan = planTown(view, quality);
   }
 
@@ -64,10 +68,10 @@ export class TownScene {
     return fitting[Math.floor(dice(id)() * fitting.length)];
   }
 
-  private async prepare(ids: Iterable<string>, progress: Progress = () => undefined): Promise<void> {
+  private async prepare(ids: Iterable<string>, onBuilt: (done: number, all: number, id: string | null) => void = () => undefined): Promise<void> {
     const wanted = [...new Set(ids)].filter((id) => !this.designs.has(id));
     let done = 0;
-    progress(`Building the houses: 0 of ${wanted.length} designs`);
+    onBuilt(0, wanted.length, null);
     await Promise.all(wanted.map(async (id) => {
       try {
         this.designs.set(id, await this.providers.houses.design(id, this.realmId, this.quality.near));
@@ -75,44 +79,65 @@ export class TownScene {
         console.warn(`The design ${id} could not be built`, error);
       }
       done += 1;
-      if (!this.gone) progress(`Building the houses: ${done} of ${wanted.length} designs`);
+      if (!this.gone) onBuilt(done, wanted.length, id);
     }));
   }
 
-  /** Builds all of it; false when it was given up meanwhile. People come in later, on their own. */
+  /** Opens the valley; false when it was given up meanwhile. Houses rise in it as they are built, and people come in on their own. */
   public async open(scene: Scene, hour: Parameters<ValleyProvider['open']>[1]['hour'], progress: Progress): Promise<boolean> {
     const chosen = this.plan.buildings.map((building) => ({ building, design: this.designOf(building) }));
     const props = [...DRESSING.plaza.props, ...DRESSING.lanterns.props];
     const known = houseCatalogue().map((d) => d.id);
     const [well, lantern] = [firstKnown(DRESSING.plaza.props, known), firstKnown(DRESSING.lanterns.props, known)];
-    await this.prepare([...chosen.map((c) => c.design), ...props.filter((p) => p === well || p === lantern)], progress);
+    const wanted = [...chosen.map((c) => c.design), ...props.filter((p) => p === well || p === lantern)];
+    const sizes = new Map(wanted.map((id) => [id, knownExtent(id, this.realmId, this.quality.near)]));
+    // The largest first, so that none is left over for a single worker at the end.
+    const area = (id: string): number => {
+      const size = sizes.get(id);
+      return size ? (size.maxX - size.minX) * (size.maxZ - size.minZ) : Infinity;
+    };
+    let [open, houses, people] = [false, '', 'People come out of their houses'];
+    const report = (): void => progress(houses || (open ? people : 'Growing the valley'));
+    const built = this.prepare(wanted.sort((a, b) => area(b) - area(a)), (done, all, id) => {
+      houses = done < all ? `Building the houses: ${done} of ${all} designs` : '';
+      report();
+      if (open && id) this.rise(id, well, lantern);
+    }).then(() => {
+      this.building = false;
+      // What could not be built leaves its place empty.
+      if (this.layout) for (const [id, { design }] of this.standing) if (!this.designs.has(design)) this.standing.delete(id);
+    });
+    // Where all sizes are known, the land and the people are made while the houses are built.
+    if ([...sizes.values()].includes(null)) await built;
     if (this.gone) return false;
     const { record } = this.view;
     const placings = chosen.flatMap(({ building, design }) => {
-      const built = this.designs.get(design);
-      return built ? [{ id: building.id, extent: built.extent, building, design }] : [];
+      const extent = sizes.get(design) ?? this.designs.get(design)?.extent;
+      return extent ? [{ id: building.id, extent, building, design }] : [];
     });
     const layout = layTown(record.id, placings);
     this.layout = layout;
-    progress('Growing the valley');
-    const opened = await this.providers.valleys.open(layout, {
-      valleys: this.realm.valleys, realm: this.realmId, street: this.realm.street, seed: 1 + (record.sourceId % 997), trees: this.quality.trees, hour
-    });
-    if (!opened || this.gone) return false;
     const byId = new Map(placings.map((p) => [p.id, p]));
     for (const lot of layout.lots) {
       const { building, design } = byId.get(lot.id)!;
       this.standing.set(lot.id, { building, design, lot });
     }
-    this.raise();
-    this.furnish(well, lantern);
-    this.unseen = [...this.buildings.children, ...this.furniture.map((f) => f.object)];
-    for (const object of this.unseen) object.visible = false;
+    const crowd = new TownCrowd(this.providers.people, { id: record.id, name: record.name, realmId: this.realmId, realm: this.realm, layout, height: () => this.height }, this.lots());
+    this.crowd = crowd;
+    void crowd.fill(this.plan.people, this.quality, (done, all) => {
+      if (done >= all) people = '';
+      report();
+    });
+    const opened = await this.providers.valleys.open(layout, {
+      valleys: this.realm.valleys, realm: this.realmId, street: this.realm.street, seed: 1 + (record.sourceId % 997), trees: this.quality.trees, hour
+    });
+    if (!opened || this.gone) return false;
+    open = true;
+    for (const id of this.designs.keys()) this.rise(id, well, lantern);
     scene.add(this.object);
-    this.crowd = new TownCrowd(this.providers.people, { id: record.id, name: record.name, realmId: this.realmId, realm: this.realm, layout, height: this.height }, this.lots());
-    this.object.add(this.crowd.object);
+    this.object.add(crowd.object);
     void this.scatter();
-    void this.crowd.fill(this.plan.people, this.quality, (done, all) => progress(done < all ? 'People come out of their houses' : ''));
+    report();
     return true;
   }
 
@@ -124,27 +149,46 @@ export class TownScene {
     for (const { lot, building } of this.standing.values()) yield { lot, kind: building.kind };
   }
 
-  /** One crowd of copies to a design. */
-  private raise(): void {
-    const byDesign = new Map<string, Lot[]>();
-    for (const { design, lot } of this.standing.values()) byDesign.set(design, [...(byDesign.get(design) ?? []), lot]);
-    const old = this.houses;
-    this.houses = [...byDesign].map(([design, lots]) => this.providers.houses.crowd(this.designs.get(design)!, lots.map(({ x, z, yaw }) => ({ x, y: this.height, z, yaw }))));
-    this.buildings.add(...this.houses.map((h) => h.object));
-    for (const crowd of old) {
-      crowd.object.removeFromParent();
-      crowd.dispose();
+  private lotsOf(design: string): Lot[] {
+    return [...this.standing.values()].filter((s) => s.design === design).map((s) => s.lot);
+  }
+
+  /** Puts up all copies of a design that has been built. */
+  private rise(id: string, well: string | null, lantern: string | null): void {
+    this.raise(id);
+    if (id === well || id === lantern) this.furnish(id === well ? well : null, id === lantern ? lantern : null);
+  }
+
+  /** One crowd of copies to a design, in place of the one before. */
+  private raise(id: string): void {
+    const old = this.houses.get(id);
+    const built = this.designs.get(id);
+    const lots = this.lotsOf(id);
+    this.houses.delete(id);
+    if (built && lots.length > 0) this.houses.set(id, this.put(id, built, lots));
+    if (old) this.takeDown(old);
+  }
+
+  private put(id: string, built: BuiltDesign, places: readonly { readonly x: number; readonly z: number; readonly yaw: number }[]): HouseCrowd {
+    const crowd = this.providers.houses.crowd(built, places.map(({ x, z, yaw }) => ({ x, y: this.height, z, yaw })));
+    if (!this.seen.has(id)) {
+      crowd.object.visible = false;
+      this.unseen.push(crowd);
     }
+    this.object.add(crowd.object);
+    return crowd;
+  }
+
+  private takeDown(crowd: HouseCrowd): void {
+    this.unseen = this.unseen.filter((c) => c !== crowd);
+    this.providers.houses.takeDown(crowd);
   }
 
   private furnish(well: string | null, lantern: string | null): void {
     const { streets, lots } = this.layout!;
     const put = (id: string | null, places: { x: number; z: number; yaw: number }[]): void => {
       const built = id ? this.designs.get(id) : undefined;
-      if (!built || places.length === 0) return;
-      const crowd = this.providers.houses.crowd(built, places.map((p) => ({ ...p, y: this.height })));
-      this.furniture.push(crowd);
-      this.object.add(crowd.object);
+      if (id && built && places.length > 0) this.furniture.push(this.put(id, built, places));
     };
     put(well, [{ x: 0, z: 0, yaw: 0.4 }]);
     const posts: { x: number; z: number; yaw: number }[] = [];
@@ -186,11 +230,14 @@ export class TownScene {
     this.plan = planTown(view, this.quality);
     if (!this.layout || !this.crowd) return;
     const wanted = new Map(this.plan.buildings.map((b) => [b.id, b]));
-    let changed = false;
-    for (const id of [...this.standing.keys()]) {
+    const changed = new Set<string>();
+    for (const [id, standing] of [...this.standing]) {
       const building = wanted.get(id);
-      if (building) this.standing.set(id, { ...this.standing.get(id)!, building });
-      else changed = this.standing.delete(id) || changed;
+      if (building) this.standing.set(id, { ...standing, building });
+      else {
+        this.standing.delete(id);
+        changed.add(standing.design);
+      }
     }
     const fresh = this.plan.buildings.filter((b) => !this.standing.has(b.id));
     await this.prepare(fresh.map((b) => this.designOf(b)));
@@ -203,23 +250,52 @@ export class TownScene {
       // Only where the ground was made ready for a town.
       if (!lot || Math.hypot(lot.x, lot.z) > this.layout.reach) continue;
       this.standing.set(building.id, { building, design, lot });
-      changed = true;
+      changed.add(design);
     }
-    if (changed) this.raise();
+    for (const design of changed) this.raise(design);
     this.crowd.setLots(this.lots());
     const newcomers = this.crowd.follow(this.plan.people, meetings);
     if (newcomers.length > 0) void this.crowd.fill(newcomers, { ...this.quality, others: 0 }, () => undefined);
   }
 
-  /** Lets the next design be drawn; false once all are. */
-  public revealNext(): boolean {
-    const next = this.unseen.shift();
-    if (next) next.visible = true;
-    return next !== undefined;
+  /** All houses are built and seen. */
+  public get whole(): boolean {
+    return !this.building && !this.revealing && this.unseen.length === 0;
+  }
+
+  /** Shows what was built since, once its shaders are made. The rest of the town is seen meanwhile. */
+  public async reveal(camera: PerspectiveCamera): Promise<void> {
+    if (this.revealing || this.unseen.length === 0) return;
+    this.revealing = true;
+    const crowds = this.unseen;
+    this.unseen = [];
+    const group = new Group();
+    for (const crowd of crowds) {
+      crowd.update(camera);
+      crowd.rehearsal = crowd.object.visible = true;
+      group.add(crowd.object);
+    }
+    // What to make is listed at once, before the first pause.
+    const made = this.providers.valleys.compile(group, camera);
+    for (const crowd of crowds) {
+      crowd.rehearsal = crowd.object.visible = false;
+      this.object.add(crowd.object);
+    }
+    try {
+      await made;
+    } catch (error) {
+      if (!this.gone) console.warn('The shaders of the houses are made while drawing', error);
+    }
+    this.revealing = false;
+    if (this.gone) return;
+    const standing = new Set([...this.houses.values(), ...this.furniture]);
+    for (const crowd of crowds) if (standing.has(crowd)) crowd.object.visible = true;
+    for (const [id, crowd] of this.houses) if (crowd.object.visible) this.seen.add(id);
+    this.providers.houses.shownChanged();
   }
 
   public update(seconds: number, camera: Camera): void {
-    for (const crowd of this.houses) crowd.update(camera);
+    for (const crowd of this.houses.values()) crowd.update(camera);
     for (const crowd of this.furniture) crowd.update(camera);
     this.crowd?.update(seconds, camera);
   }
@@ -265,7 +341,7 @@ export class TownScene {
   public dispose(): void {
     this.gone = true;
     this.crowd?.dispose();
-    for (const crowd of [...this.houses, ...this.furniture]) crowd.dispose();
+    for (const crowd of [...this.houses.values(), ...this.furniture]) this.providers.houses.takeDown(crowd);
     this.object.removeFromParent();
   }
 }

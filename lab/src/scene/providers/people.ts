@@ -3,6 +3,7 @@ import type { PersonRow } from '@drusniel/population-simulator';
 import { CULTURE_IDS, PROFESSION_IDS, RACE_IDS, recipeOfResident, type CultureId } from '@drusniel/procedural-npc';
 import { townsfolk } from '@drusniel/procedural-npc/presets';
 import { createNpcBuilder, createNpcCrowd, type CrowdLook, type NpcBuilder, type NpcCrowd } from '@drusniel/procedural-npc/three';
+import { restingWorker } from '../restingWorker';
 import { DRESSING, overridden } from '../../town/dressing';
 
 export type Recipe = Parameters<NpcBuilder['look']>[0];
@@ -17,7 +18,7 @@ export class PeopleProvider {
   private readonly builder: NpcBuilder;
 
   public constructor(workers: number) {
-    this.builder = createNpcBuilder({ workers, createWorker: () => new Worker(new URL('@drusniel/procedural-npc/worker', import.meta.url), { type: 'module' }), cacheBytes: 96 * 1024 * 1024, queue: 512 });
+    this.builder = createNpcBuilder({ workers, createWorker: () => restingWorker(() => new Worker(new URL('@drusniel/procedural-npc/worker', import.meta.url), { type: 'module' })), cacheBytes: 96 * 1024 * 1024, queue: 512 });
   }
 
   /** Somebody known, by their race, age and trade. */

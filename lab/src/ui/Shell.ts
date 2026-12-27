@@ -14,6 +14,9 @@ import { WorldPanel } from './WorldPanel';
 const SPEEDS = [{ id: '0.5', label: 'Slow' }, { id: '1', label: 'Fast' }, { id: '4', label: 'Fastest' }];
 const PINS = 14;
 
+/** All that draws towns. Asked for early, so that it loads while the first years are played. */
+export const stageCode = () => Promise.all([import('../scene/TownStage'), import('../scene/libraries'), import('../scene/providers/houses'), import('../scene/providers/valleys')]);
+
 export class Shell {
   private readonly element = h('div.app-shell');
   private readonly mapHost = h('div.stage-layer');
@@ -110,7 +113,7 @@ export class Shell {
     this.building = true;
     this.progress.textContent = 'Loading the houses, people, valleys and stones';
     try {
-      const [{ TownStage }, { reportLibraries }, { HOUSE_LOOK_LIST }, { VALLEY_STYLES }] = await Promise.all([import('../scene/TownStage'), import('../scene/libraries'), import('../scene/providers/houses'), import('../scene/providers/valleys')]);
+      const [{ TownStage }, { reportLibraries }, { HOUSE_LOOK_LIST }, { VALLEY_STYLES }] = await stageCode();
       this.stage = await TownStage.create(this.townHost, this.world.options, {
         onPerson: (id) => this.lab.show({ kind: 'person', id }),
         onBuilding: ({ id, label, businessId, people }) => this.lab.show({ kind: 'building', id, label, businessId, people }),

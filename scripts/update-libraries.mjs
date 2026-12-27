@@ -21,5 +21,5 @@ for (const [name, spec] of Object.entries(manifest.dependencies)) {
 }
 if (behind > 0 && !only) {
   writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
-  console.log('lab/package.json is changed. Next: npm run install:lab, npm run check:libraries, npm test');
+  console.log('lab/package.json is changed. Next: npm run install:lab, npm run measure:houses, npm run check:libraries, npm test');
 }

@@ -1,50 +1,17 @@
 /** Houses, shops and props from @drusniel/procedural-house, found by what they are used for. */
-import { createFootprint, type HouseRecipe } from '@drusniel/procedural-house';
-import { createHouseRecipe, HOUSE_PRESETS } from '@drusniel/procedural-house/presets';
+import { createFootprint } from '@drusniel/procedural-house';
+import { createHouseRecipe } from '@drusniel/procedural-house/presets';
 import {
-  createGroundContact, createHouse, createHouseBuilder, createHouseCrowd, HOUSE_LOOKS, HOUSE_SHADOW_LAYER, HOUSE_WEATHER, houseLook, setHouseTextureBase,
-  type HouseBuilder, type HouseCopy, type HouseCrowd, type HouseLookId, type HouseObject
+  createGroundContact, createHouse, createHouseBuilder, HOUSE_LOOKS, HOUSE_SHADOW_LAYER, HOUSE_WEATHER, houseLook, setHouseTextureBase,
+  type GroundContact, type HouseBuilder, type HouseCopy, type HouseLookId, type HouseObject
 } from '@drusniel/procedural-house/three';
-import type { DirectionalLight, Object3D } from 'three/webgpu';
-import { DRESSING, overridden, type BuildingLook } from '../../town/dressing';
+import type { DirectionalLight, Scene, WebGPURenderer } from 'three/webgpu';
+import { HouseCrowd } from '../HouseCrowd';
+import { HouseShadows } from '../HouseShadows';
+import { restingWorker } from '../restingWorker';
+import extents from '../../config/extents.generated.json';
+import { overridden } from '../../town/dressing';
 import type { Extent } from '../../town/layout';
-
-export interface Design {
-  readonly id: string;
-  readonly region: string | null;
-  readonly use: string | null;
-}
-
-let known: readonly Design[] | null = null;
-
-/** Every design of the installed version with whose house it is and what for. */
-export function houseCatalogue(): readonly Design[] {
-  known ??= HOUSE_PRESETS.map(({ id }) => {
-    const { context } = createHouseRecipe(id) as HouseRecipe & { context?: { region?: string; use?: string } };
-    return { id, region: context?.region ?? null, use: context?.use ?? null };
-  });
-  return known;
-}
-
-/** Designs for a kind of building: of the realm first, by its uses in their order; designs named after a wished word come first. */
-export function designsFor(kind: string, regions: readonly string[], catalogue = houseCatalogue()): string[] {
-  const look: BuildingLook = DRESSING.buildings[kind] ?? DRESSING.buildings.home;
-  const named = (id: string): number => {
-    const at = (look.words ?? []).findIndex((word) => id.includes(word));
-    return at < 0 ? Infinity : at;
-  };
-  for (const region of [...regions, null]) {
-    const own = catalogue.filter((d) => d.region === region);
-    for (const use of look.uses) {
-      const fitting = own.filter((d) => d.use === use).map((d) => d.id);
-      if (fitting.length > 0) return fitting.map((id, i) => ({ id, i })).sort((a, b) => named(a.id) - named(b.id) || a.i - b.i).map((d) => d.id).slice(0, look.variety);
-    }
-  }
-  return ['house-cottage'].filter((id) => catalogue.some((d) => d.id === id)).concat(catalogue[0]?.id ?? []).slice(0, 1);
-}
-
-/** The first wish that the library knows. */
-export const firstKnown = (wishes: readonly string[], ids: readonly string[]): string | null => wishes.find((id) => ids.includes(id)) ?? null;
 
 export const HOUSE_LOOK_LIST = Object.entries(HOUSE_LOOKS).map(([id, { label }]) => ({ id, label }));
 
@@ -52,19 +19,42 @@ export interface BuiltDesign {
   readonly id: string;
   readonly house: HouseObject;
   readonly extent: Extent;
+  readonly contact: GroundContact;
+}
+
+/** Megabytes of built houses the browser keeps. A town at high quality has 300, and one that does not fit is built anew at each visit. */
+const KEPT = 1200;
+
+type Bounds = HouseObject['meshes'][number]['bounds'];
+const extentOf = ({ min, max }: Bounds): Extent => ({ minX: min[0], maxX: max[0], minZ: min[2], maxZ: max[2] });
+
+/** How large a design is, before it is built: measured by `npm run measure:houses`. */
+export function knownExtent(id: string, realm: string, near: boolean): Extent | null {
+  const sizes = (extents.sizes as Readonly<Record<string, readonly number[]>>)[`${realm}|${id}`];
+  if (!sizes) return null;
+  const [minX, maxX, minZ, maxZ] = near || sizes.length === 4 ? sizes : sizes.slice(4);
+  return { minX, maxX, minZ, maxZ };
+}
+
+/** The numbers of a house are in its geometry now; the copy it was delivered as goes. */
+function dropDelivery({ meshes }: HouseObject): void {
+  for (const { parts } of meshes) {
+    for (const part of parts as unknown as Record<string, unknown>[]) for (const [key, value] of Object.entries(part)) if (ArrayBuffer.isView(value)) delete part[key];
+  }
 }
 
 export class HouseProvider {
   private readonly builder: HouseBuilder;
+  private shadows: HouseShadows | null = null;
   private readonly built = new Map<string, Promise<BuiltDesign>>();
 
   public constructor(workers: number) {
     // The package leaves the grain of its stone to whoever serves the page, which need not be at the root of its site.
     setHouseTextureBase(new URL('textures/', document.baseURI).href);
     this.builder = createHouseBuilder({
-      createWorker: () => new Worker(new URL('@drusniel/procedural-house/worker', import.meta.url), { type: 'module' }),
+      createWorker: () => restingWorker(() => new Worker(new URL('@drusniel/procedural-house/worker', import.meta.url), { type: 'module' })),
       workers,
-      store: { name: 'drusniel-population-houses' }
+      store: { name: 'drusniel-population-houses', megabytes: KEPT }
     });
   }
 
@@ -75,20 +65,40 @@ export class HouseProvider {
     if (known) return known;
     const recipe = overridden('houses', realm, createHouseRecipe(id));
     const made = createHouse(recipe, { builder: this.builder, levels: near ? ['near', 'middle', 'far'] : ['middle', 'far'] }).then((house): BuiltDesign => {
-      const { min, max } = house.meshes[0].bounds;
-      return { id, house, extent: { minX: min[0], maxX: max[0], minZ: min[2], maxZ: max[2] } };
+      const contact = createGroundContact(createFootprint(house.meshes[0]));
+      dropDelivery(house);
+      return { id, house, extent: extentOf(house.meshes[0].bounds), contact };
     });
     this.built.set(key, made);
     made.catch(() => this.built.delete(key));
     return made;
   }
 
-  public crowd({ house }: BuiltDesign, copies: readonly HouseCopy[]): HouseCrowd {
-    return createHouseCrowd(house, copies, { contact: createGroundContact(createFootprint(house.meshes[0])) });
+  public crowd({ house, contact }: BuiltDesign, copies: readonly HouseCopy[]): HouseCrowd {
+    const crowd = new HouseCrowd(house, copies, contact.mesh);
+    this.shadows?.add(crowd);
+    return crowd;
   }
 
-  public lightWith(sun: DirectionalLight): void {
+  public takeDown(crowd: HouseCrowd): void {
+    this.shadows?.remove(crowd);
+    crowd.dispose();
+  }
+
+  public lightWith(sun: DirectionalLight, scene: Scene): void {
     sun.shadow.camera.layers.enable(HOUSE_SHADOW_LAYER);
+    this.shadows = new HouseShadows(sun);
+    scene.add(this.shadows.cover);
+  }
+
+  /** Houses that were hidden are seen now, or the other way round. */
+  public shownChanged(): void {
+    this.shadows?.refresh();
+  }
+
+  /** Before every picture, once the sun stands where it will. */
+  public castShadows(renderer: WebGPURenderer): void {
+    this.shadows?.update(renderer);
   }
 
   public setWeather({ dusk, snow, wet, soil }: { readonly dusk: number; readonly snow: number; readonly wet: number; readonly soil: string }): void {
@@ -102,9 +112,15 @@ export class HouseProvider {
 
   public dispose(): void {
     this.builder.dispose();
-    for (const made of this.built.values()) void made.then(({ house }) => house.dispose(), () => undefined);
+    this.shadows?.dispose();
+    for (const made of this.built.values()) {
+      void made.then(({ house, contact }) => {
+        house.dispose();
+        contact.dispose();
+      }, () => undefined);
+    }
     this.built.clear();
   }
 }
 
-export type { HouseCrowd, Object3D };
+export type { HouseCrowd };

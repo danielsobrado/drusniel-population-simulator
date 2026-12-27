@@ -1,7 +1,8 @@
 /** Land, growth, sky and season from @drusniel/procedural-valleys, with a town set into it. */
 import { findValley, VALLEYS, VegetationBuilder, type BuilderJobs, type BuilderResults, type ValleyDefinition } from '@drusniel/procedural-valleys';
-import { PICTURE_STYLES, SEASONS, ValleyWorld, type SeasonName } from '@drusniel/procedural-valleys/three';
-import type { Camera, PerspectiveCamera, Scene, Vector3, WebGPURenderer } from 'three/webgpu';
+import { PICTURE_STYLES, SEASONS, ValleyWorld, type ScenePicture, type SeasonName } from '@drusniel/procedural-valleys/three';
+import type { Camera, Object3D, PerspectiveCamera, Scene, Vector3, WebGPURenderer } from 'three/webgpu';
+import { restingWorker } from '../restingWorker';
 import { DRESSING, overridden, type HourId, type Quality } from '../../town/dressing';
 import type { TownLayout } from '../../town/layout';
 import { recipeForTown, settleTown } from '../../town/settle';
@@ -31,10 +32,13 @@ export class ValleyProvider {
   public readonly world: ValleyWorld;
   private readonly builder: TownBuilder;
 
+  private readonly scene: Scene;
+
   public constructor(options: { readonly renderer: WebGPURenderer; readonly scene: Scene; readonly quality: Quality; readonly workers: number }) {
-    const hire = (): Worker => new Worker(new URL('@drusniel/procedural-valleys/worker', import.meta.url), { type: 'module' });
+    const hire = (): Worker => restingWorker(() => new Worker(new URL('@drusniel/procedural-valleys/worker', import.meta.url), { type: 'module' }));
     this.builder = new TownBuilder(Array.from({ length: options.workers }, hire), { cacheBytes: 192 * 1024 * 1024 });
     const { renderer, scene, quality } = options;
+    this.scene = scene;
     this.world = new ValleyWorld({ renderer, scene, builder: this.builder, detail: quality.detail, shadows: { reach: 62, texels: quality.shadows, every: 2 } });
   }
 
@@ -77,6 +81,16 @@ export class ValleyProvider {
 
   public draw(camera: PerspectiveCamera): void {
     this.world.draw(camera);
+  }
+
+  /**
+   * Makes the shaders of an object side by side, off the page's thread, instead of one after another when it is first
+   * drawn. Needs a picture drawn before; without one they are made while drawing, as three.js does by itself.
+   */
+  public async compile(object: Object3D, camera: PerspectiveCamera): Promise<void> {
+    // The world keeps the picture that can do this to itself.
+    const { picture } = this.world as unknown as { readonly picture?: Partial<Pick<ScenePicture, 'compile'>> | null };
+    await picture?.compile?.(object, camera, this.scene);
   }
 
   public dispose(): void {

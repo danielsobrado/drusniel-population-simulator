@@ -31,7 +31,7 @@ export class TownCrowd {
 
   public constructor(
     private readonly provider: PeopleProvider,
-    private readonly town: { readonly id: string; readonly name: string; readonly realmId: string; readonly realm: Realm; readonly layout: TownLayout; readonly height: number },
+    private readonly town: { readonly id: string; readonly name: string; readonly realmId: string; readonly realm: Realm; readonly layout: TownLayout; readonly height: () => number },
     lots: Iterable<{ readonly lot: Lot; readonly kind: string }>
   ) {
     this.setLots(lots);
@@ -136,9 +136,10 @@ export class TownCrowd {
   }
 
   public update(seconds: number, camera: Camera): void {
+    const y = this.town.height();
     for (const { member, walker } of this.people) {
       walker.update(seconds);
-      Object.assign(member, { x: walker.x, y: this.town.height, z: walker.z, yaw: walker.yaw });
+      Object.assign(member, { x: walker.x, y, z: walker.z, yaw: walker.yaw });
       const clips = member.motion.clips as readonly string[];
       const clip = (clips.includes(walker.doing) ? walker.doing : 'idle') as Parameters<Member['play']>[0];
       if (member.doing !== clip) member.play(clip);
@@ -149,7 +150,7 @@ export class TownCrowd {
 
   public placeOf(id: string): { readonly x: number; readonly y: number; readonly z: number } | null {
     const found = this.people.find((p) => p.id === id);
-    return found ? { x: found.walker.x, y: this.town.height + 1.9, z: found.walker.z } : null;
+    return found ? { x: found.walker.x, y: this.town.height() + 1.9, z: found.walker.z } : null;
   }
 
   public get known(): readonly string[] {

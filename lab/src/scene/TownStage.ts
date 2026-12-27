@@ -86,9 +86,11 @@ export class TownStage {
   private start(): void {
     const { quality, renderer, scene } = this;
     const workers = Math.max(1, Math.min(3, Math.floor((navigator.hardwareConcurrency || 4) / 3)));
-    const houses = new HouseProvider(workers);
+    // Houses are most of the work, and each worker needs memory for it.
+    const roomy = ((navigator as { deviceMemory?: number }).deviceMemory ?? 0) >= 8 && navigator.hardwareConcurrency >= 12;
+    const houses = new HouseProvider(roomy ? workers + 1 : workers);
     const valleys = new ValleyProvider({ renderer, scene, quality, workers });
-    houses.lightWith(valleys.world.sky.sun);
+    houses.lightWith(valleys.world.sky.sun, scene);
     this.providers = { houses, valleys, stones: new StoneProvider(), people: new PeopleProvider(workers) };
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, quality.pixels));
     this.applyLook();
@@ -305,19 +307,22 @@ export class TownStage {
         }
       }
       this.controls.update();
-      const { valleys } = this.providers;
+      const { houses, valleys } = this.providers;
       this.camera.position.y = Math.max(this.camera.position.y, valleys.world.heightAt(this.camera.position.x, this.camera.position.z) + 1.2);
       this.camera.updateMatrixWorld();
-      if (!this.town.revealNext()) this.canvasHost.dataset.town = 'whole';
       this.town.update(seconds, this.camera);
       valleys.update(this.camera, seconds, this.controls.target);
+      houses.castShadows(this.renderer);
       valleys.draw(this.camera);
+      void this.town.reveal(this.camera);
       this.placePins();
+      if (!this.town.whole) return;
+      this.canvasHost.dataset.town = 'whole';
       this.watchPace(seconds);
     });
   }
 
-  /** Draws fewer pixels where a device cannot keep up. */
+  /** Draws fewer pixels where a device cannot keep up. What is slow while a town is built does not count. */
   private watchPace(seconds: number): void {
     this.frames += 1;
     if (this.frames < 90) return;
