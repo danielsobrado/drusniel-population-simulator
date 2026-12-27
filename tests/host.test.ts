@@ -4,7 +4,7 @@ import { connectSimulation } from '../src/library/worker/client';
 import { SimulationHost } from '../src/library/worker/host';
 import type { Request } from '../src/library/worker/protocol';
 
-const map = readFileSync(new URL('../public/ilondar.map.json', import.meta.url), 'utf8');
+const map = readFileSync(new URL('../lab/public/ilondar.map.json', import.meta.url), 'utf8');
 
 /** A worker that runs here, with every message copied as a real one would. */
 function fakeWorker(host: SimulationHost): Worker {

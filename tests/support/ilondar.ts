@@ -10,6 +10,6 @@ export const SETTINGS = config as unknown as SimulatorConfig;
 
 /** Ilondar as the Lab ships it. */
 export function ilondar(): WorldModel {
-  world ??= buildWorld(readAzgaarMap(readFileSync(new URL('../../public/ilondar.map.json', import.meta.url), 'utf8'), { mapId: 'ilondar-2026', name: 'Ilondar' }), SETTINGS);
+  world ??= buildWorld(readAzgaarMap(readFileSync(new URL('../../lab/public/ilondar.map.json', import.meta.url), 'utf8'), { mapId: 'ilondar-2026', name: 'Ilondar' }), SETTINGS);
   return world;
 }

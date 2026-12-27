@@ -1,0 +1,72 @@
+# Drusniel Population Simulator
+
+Simulates the towns of an [Azgaar](https://azgaar.github.io/Fantasy-Map-Generator/) map in the browser: people with names, families and work, harvests and hunger, trade and bandits, rumours that travel with the caravans, and plots and conspiracies that ripen or are found out. Everything that happens has a cause you can follow. The same seed always gives the same history.
+
+It is two things:
+
+- **A library**, `@drusniel/population-simulator`: plain TypeScript without dependencies, for a page, a worker or Node. It knows nothing of how a town looks.
+- **A Lab** that shows the towns of Ilondar with the other Drusniel libraries: [houses](https://github.com/danielsobrado/drusniel-procedural-houses), [people](https://github.com/danielsobrado/drusniel-procedural-npc), [valleys](https://github.com/danielsobrado/drusniel-procedural-valleys) and [stones](https://github.com/danielsobrado/drusniel-procedural-stones).
+
+![Winchwark in winter: who plots in it, and the strip of time below](docs/images/lab-town.jpg)
+
+| Where a rumour has come | A town of Umbra'kor on a phone |
+|---|---|
+| ![A rumour on the map of Wyrmreach](docs/images/lab-rumour.jpg) | ![Plots in Metasadhell](docs/images/lab-phone.jpg) |
+
+## The Lab
+
+```
+npm install
+npm run install:lab
+npm run dev
+```
+
+It opens on port 5290. The first visit to a town builds its houses, which takes a while; they are kept in the browser after that.
+
+- **World**: eight scenes, the rules as sliders, the look of the picture, and moments kept to compare: *what would have happened without the change?*
+- **News**: the chronicle of a town, and what is talked about. A rumour shows its way over the map and who has heard it.
+- **Plots**: who plans what, how ready they are and how much is suspected. Those in it, and their target, are marked in the town.
+- **People**: the life of everybody known by name. Ask them something, or go to them in the street.
+- **Town**: figures over the years, what is lacking, work and prices, and *what if* the granary spoils or the tavern burns.
+- **The strip below** holds all plots and the great events; click one to open it. Space lets time pass, `m` switches between town and map.
+
+You can open an Azgaar map of your own, save a simulation, share it as a link and export its people for the game. On a phone the panels slide over the town.
+
+## The library
+
+```ts
+import { SimulationHost } from '@drusniel/population-simulator';
+
+const host = new SimulationHost();
+host.loadWorld(azgaarJson);
+host.create({ scope: { type: 'state', id: 3 }, seed: 42 });
+const { overview } = host.step(360);
+for (const { label, members } of host.plots()) console.log(label, members.map((m) => m.name));
+```
+
+[The library guide](docs/library.md) tells the rest: workers, stories, rumours, plots, saves, rules and the export for the game. [examples/play.mjs](examples/play.mjs) runs as it is.
+
+## New versions of the other libraries
+
+The Lab asks each library what it has when it starts, and dresses towns by meaning ("the smithy of Stonehold"), not by a fixed list. [lab/config/dressing.yaml](lab/config/dressing.yaml) holds the wishes; any parameter a new version brings can be set there under `overrides`.
+
+| Command | What it does |
+|---|---|
+| `npm run update:libraries -- --check` | says which libraries are behind |
+| `npm run update:libraries` | pins their newest commits; then `npm run install:lab` |
+| `npm run check:libraries` | lists what each offers and which wishes fall back to something else |
+
+## Working on it
+
+| Command | What it does |
+|---|---|
+| `npm test`, `npm run test:lab` | the library, and the layout of towns |
+| `npm run verify` | configuration, both suites and both builds |
+| `npm run pack:check` | packs the library, installs it elsewhere and plays a month |
+| `npm run import:ilondar -- <drusniel-world-builder>` | takes over the map and peoples of Ilondar again |
+
+`config/` holds every number of the simulation and `lab/config/` those of the Lab. `src/library/` is written by hand, except `src/config/*.generated.json`, which `npm run generate:config` makes from the YAML.
+
+This is a port of the Python World Simulator in `drusniel-world-builder`; [what differs](docs/library.md#what-differs-from-the-first-engine) is in the guide.
+
+MIT for the code; the map and the Lab are covered in [LICENSE-LAB.md](LICENSE-LAB.md).

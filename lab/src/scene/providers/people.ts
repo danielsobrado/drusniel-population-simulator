@@ -1,0 +1,47 @@
+/** Bodies from @drusniel/procedural-npc for the people of the simulation. */
+import type { PersonRow } from '@drusniel/population-simulator';
+import { CULTURE_IDS, PROFESSION_IDS, RACE_IDS, recipeOfResident, type CultureId } from '@drusniel/procedural-npc';
+import { townsfolk } from '@drusniel/procedural-npc/presets';
+import { createNpcBuilder, createNpcCrowd, type CrowdLook, type NpcBuilder, type NpcCrowd } from '@drusniel/procedural-npc/three';
+import { DRESSING, overridden } from '../../town/dressing';
+
+export type Recipe = Parameters<NpcBuilder['look']>[0];
+export type { CrowdLook, NpcCrowd };
+
+export const peopleCatalogue = (): { readonly cultures: readonly string[]; readonly races: readonly string[]; readonly professions: readonly string[] } =>
+  ({ cultures: CULTURE_IDS, races: RACE_IDS, professions: PROFESSION_IDS });
+
+const cultureOr = (wish: string): CultureId => (CULTURE_IDS as readonly string[]).includes(wish) ? (wish as CultureId) : CULTURE_IDS[0];
+
+export class PeopleProvider {
+  private readonly builder: NpcBuilder;
+
+  public constructor(workers: number) {
+    this.builder = createNpcBuilder({ workers, createWorker: () => new Worker(new URL('@drusniel/procedural-npc/worker', import.meta.url), { type: 'module' }), cacheBytes: 96 * 1024 * 1024, queue: 512 });
+  }
+
+  /** Somebody known, by their race, age and trade. */
+  public recipeOf(row: PersonRow, wish: string, realm: string): Recipe | null {
+    const races = RACE_IDS as readonly string[];
+    const race = races.includes(row.ancestry) ? row.ancestry : DRESSING.bodies[row.ancestry] ?? 'human';
+    const recipe = recipeOfResident({ ...row, identity: { ancestryId: races.includes(race) ? race : 'human' } }, cultureOr(wish));
+    return recipe && overridden('people', realm, recipe);
+  }
+
+  /** A few of the many without a name. */
+  public strangers(town: string, wish: string, count: number): readonly Recipe[] {
+    return count > 0 ? townsfolk(town, cultureOr(wish), count) : [];
+  }
+
+  public look(recipe: Recipe, priority: 'close' | 'warm', signal: AbortSignal): Promise<CrowdLook> {
+    return this.builder.look(recipe, { priority, signal });
+  }
+
+  public crowd(looks: readonly CrowdLook[], copies: number): NpcCrowd {
+    return createNpcCrowd(looks, { copies, gone: 220 });
+  }
+
+  public dispose(): void {
+    this.builder.dispose();
+  }
+}

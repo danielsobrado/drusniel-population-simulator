@@ -57,4 +57,4 @@ const map = {
     deals: pack.deals
   }
 };
-await writeFile('public/ilondar.map.json', JSON.stringify(map));
+await writeFile('lab/public/ilondar.map.json', JSON.stringify(map));

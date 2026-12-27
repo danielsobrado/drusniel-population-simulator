@@ -1,0 +1,445 @@
+{
+ "schemaVersion": 1,
+ "realms": {
+  "lumeshire": {
+   "houses": [
+    "lumeshire"
+   ],
+   "culture": "lumeshire",
+   "valleys": [
+    "lumeshire-grain-march",
+    "oak-vale"
+   ],
+   "stones": [
+    "meadow-boulder",
+    "moss-blanket"
+   ],
+   "street": "#8b7a5f"
+  },
+  "zuraldi": {
+   "houses": [
+    "zuraldi"
+   ],
+   "culture": "zuraldi",
+   "valleys": [
+    "blossom-dell",
+    "oak-vale"
+   ],
+   "stones": [
+    "limestone-kopje",
+    "meadow-boulder"
+   ],
+   "street": "#8d7f69"
+  },
+  "stonehold": {
+   "houses": [
+    "stonehold"
+   ],
+   "culture": "stonehold",
+   "valleys": [
+    "great-pass",
+    "spruce-gorge"
+   ],
+   "stones": [
+    "alpine-granite-block",
+    "granite-shard"
+   ],
+   "street": "#77736b"
+  },
+  "contia": {
+   "houses": [
+    "contia"
+   ],
+   "culture": "contia",
+   "valleys": [
+    "birch-water",
+    "oak-vale"
+   ],
+   "stones": [
+    "quarry-sandstone",
+    "limestone-kopje"
+   ],
+   "street": "#97866a"
+  },
+  "frostgard": {
+   "houses": [
+    "frostgard"
+   ],
+   "culture": "frostgard",
+   "valleys": [
+    "frostgard-pine-road",
+    "snow-pass"
+   ],
+   "stones": [
+    "winter-crag",
+    "frost-massif"
+   ],
+   "street": "#80766b"
+  },
+  "elenoria": {
+   "houses": [
+    "elenoria"
+   ],
+   "culture": "elenoria",
+   "valleys": [
+    "elenoria-eternal-woods",
+    "oak-vale"
+   ],
+   "stones": [
+    "moss-blanket",
+    "mossy-basalt"
+   ],
+   "street": "#a59c84"
+  },
+  "umbrakor": {
+   "houses": [
+    "umbrakor"
+   ],
+   "culture": "umbrakor",
+   "valleys": [
+    "umbrakor-fungus-deep"
+   ],
+   "stones": [
+    "umbral-crystal",
+    "mossy-basalt"
+   ],
+   "street": "#4e4a55"
+  },
+  "grukmar": {
+   "houses": [
+    "grukmar-orc",
+    "grukmar-goblin"
+   ],
+   "culture": "grukmar",
+   "valleys": [
+    "grukmar-bog-marches",
+    "cypress-fen"
+   ],
+   "stones": [
+    "mossy-river-boulder",
+    "mossy-basalt"
+   ],
+   "street": "#6b5a43"
+  },
+  "wyrmreach": {
+   "houses": [
+    "wyrmreach"
+   ],
+   "culture": "wyrmreach",
+   "valleys": [
+    "wyrmreach-gray-crust",
+    "acacia-plain"
+   ],
+   "stones": [
+    "red-basin",
+    "granite-shard"
+   ],
+   "street": "#77695f"
+  },
+  "other": {
+   "houses": [],
+   "culture": "lumeshire",
+   "valleys": [
+    "oak-vale"
+   ],
+   "stones": [
+    "meadow-boulder"
+   ],
+   "street": "#8b7a5f"
+  }
+ },
+ "buildings": {
+  "home": {
+   "uses": [
+    "home"
+   ],
+   "variety": 5
+  },
+  "farm": {
+   "uses": [
+    "stable",
+    "home"
+   ],
+   "words": [
+    "farm"
+   ],
+   "variety": 2
+  },
+  "fishery": {
+   "uses": [
+    "store",
+    "workshop",
+    "home"
+   ],
+   "variety": 1
+  },
+  "hunting-lodge": {
+   "uses": [
+    "home"
+   ],
+   "words": [
+    "cottage",
+    "longhouse"
+   ],
+   "variety": 1
+  },
+  "mine": {
+   "uses": [
+    "store",
+    "workshop"
+   ],
+   "variety": 1
+  },
+  "woodcutter": {
+   "uses": [
+    "store",
+    "workshop"
+   ],
+   "variety": 1
+  },
+  "quarry": {
+   "uses": [
+    "store",
+    "workshop"
+   ],
+   "variety": 1
+  },
+  "workshop": {
+   "uses": [
+    "workshop",
+    "shop"
+   ],
+   "variety": 2
+  },
+  "smithy": {
+   "uses": [
+    "smithy",
+    "workshop"
+   ],
+   "variety": 1
+  },
+  "carpentry": {
+   "uses": [
+    "workshop",
+    "shop"
+   ],
+   "words": [
+    "carpenter"
+   ],
+   "variety": 1
+  },
+  "bakery": {
+   "uses": [
+    "bakery",
+    "shop"
+   ],
+   "variety": 1
+  },
+  "tailor": {
+   "uses": [
+    "shop",
+    "workshop"
+   ],
+   "words": [
+    "weavers",
+    "general"
+   ],
+   "variety": 1
+  },
+  "market-stall": {
+   "uses": [
+    "shop"
+   ],
+   "words": [
+    "stalls"
+   ],
+   "variety": 1
+  },
+  "merchant-house": {
+   "uses": [
+    "hall",
+    "store"
+   ],
+   "variety": 1
+  },
+  "tavern": {
+   "uses": [
+    "tavern"
+   ],
+   "words": [
+    "tavern"
+   ],
+   "variety": 2
+  },
+  "temple": {
+   "uses": [
+    "nave",
+    "hall"
+   ],
+   "variety": 1
+  },
+  "healer": {
+   "uses": [
+    "study",
+    "shop"
+   ],
+   "words": [
+    "apothecary",
+    "shaman"
+   ],
+   "variety": 1
+  },
+  "watch-post": {
+   "uses": [
+    "guard"
+   ],
+   "words": [
+    "tower-watch",
+    "watch"
+   ],
+   "variety": 1
+  },
+  "garrison": {
+   "uses": [
+    "guard"
+   ],
+   "words": [
+    "tower-keep",
+    "garrison"
+   ],
+   "variety": 1
+  },
+  "caravan-guard": {
+   "uses": [
+    "guard",
+    "stable"
+   ],
+   "words": [
+    "watch"
+   ],
+   "variety": 1
+  }
+ },
+ "plaza": {
+  "props": [
+   "prop-well",
+   "prop-fountain"
+  ]
+ },
+ "lanterns": {
+  "props": [
+   "prop-lantern-post",
+   "prop-torch-post"
+  ],
+  "every": 24
+ },
+ "overrides": {
+  "houses": {},
+  "valleys": {},
+  "stones": {},
+  "people": {}
+ },
+ "bodies": {
+  "unspecified": "human",
+  "other": "human",
+  "gnome": "dwarf",
+  "giant": "orc"
+ },
+ "clips": {
+  "home": [
+   "idle",
+   "talk"
+  ],
+  "farm": [
+   "tend"
+  ],
+  "workshop": [
+   "hammer",
+   "tend"
+  ],
+  "smithy": [
+   "hammer"
+  ],
+  "carpentry": [
+   "hammer"
+  ],
+  "temple": [
+   "pray"
+  ],
+  "tavern": [
+   "talk",
+   "idle"
+  ],
+  "market-stall": [
+   "talk",
+   "idle"
+  ],
+  "watch-post": [
+   "guard"
+  ],
+  "garrison": [
+   "guard"
+  ],
+  "caravan-guard": [
+   "guard"
+  ],
+  "other": [
+   "talk",
+   "idle",
+   "tend"
+  ]
+ },
+ "quality": {
+  "low": {
+   "buildings": 24,
+   "named": 14,
+   "others": 14,
+   "detail": 0.5,
+   "pixels": 1.25,
+   "shadows": 1024,
+   "near": false,
+   "trees": 0.55
+  },
+  "medium": {
+   "buildings": 44,
+   "named": 26,
+   "others": 30,
+   "detail": 0.8,
+   "pixels": 1.5,
+   "shadows": 2048,
+   "near": false,
+   "trees": 0.8
+  },
+  "high": {
+   "buildings": 72,
+   "named": 44,
+   "others": 60,
+   "detail": 1,
+   "pixels": 2,
+   "shadows": 2048,
+   "near": true,
+   "trees": 1
+  }
+ },
+ "cavernExposure": 2.6,
+ "hours": {
+  "morning": {
+   "label": "Morning",
+   "preset": "morning",
+   "elevation": 24,
+   "dusk": 0
+  },
+  "noon": {
+   "label": "Noon",
+   "preset": "noon",
+   "elevation": 52,
+   "dusk": 0
+  },
+  "golden": {
+   "label": "Evening",
+   "preset": "golden",
+   "elevation": 12,
+   "dusk": 0.55
+  }
+ }
+}

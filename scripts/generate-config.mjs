@@ -1,14 +1,14 @@
 /** Turns the YAML of config/ into the JSON the library ships, checked on the way. `--check` only compares. */
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const checkOnly = process.argv.includes('--check');
-const read = async (name) => {
-  const value = parse(await readFile(resolve(root, 'config', `${name}.yaml`), 'utf8'));
-  if (typeof value !== 'object' || value === null) throw new Error(`config/${name}.yaml must contain an object`);
+const read = async (name, folder = 'config') => {
+  const value = parse(await readFile(resolve(root, folder, `${name}.yaml`), 'utf8'));
+  if (typeof value !== 'object' || value === null) throw new Error(`${folder}/${name}.yaml must contain an object`);
   return value;
 };
 const need = (test, message) => { if (!test) throw new Error(message); };
@@ -58,24 +58,28 @@ function peoplesOf(own, ancestries, profiles) {
 }
 
 const [world, npc, pilot, simulation, naming, society, economy, plots, ilondar, { ancestries }, { profiles }] = await Promise.all(
-  ['world', 'npc-population', 'pilot-selection', 'simulation', 'names', 'society', 'economy', 'plots', 'ilondar', 'ancestries', 'cultural-behavior'].map(read)
+  ['world', 'npc-population', 'pilot-selection', 'simulation', 'names', 'society', 'economy', 'plots', 'ilondar', 'ancestries', 'cultural-behavior'].map((name) => read(name))
 );
 checkClasses(world.classification, npc);
 simulation.people.naming = naming;
 simulation.plots = plots;
 const outputs = {
-  'simulator.generated.json': { world, npc, pilot, rules: { simulation, society, economy, peoples: peoplesOf(ilondar, ancestries, profiles) } }
+  'src/config/simulator.generated.json': { world, npc, pilot, rules: { simulation, society, economy, peoples: peoplesOf(ilondar, ancestries, profiles) } }
 };
-for (const name of ['lab', 'dressing', 'settings', 'scenes']) {
-  try {
-    outputs[`${name}.generated.json`] = await read(name);
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-  }
+const rules = { simulation, society, economy };
+for (const name of ['dressing', 'scenes', 'settings']) outputs[`lab/src/config/${name}.generated.json`] = await read(name, 'lab/config');
+for (const { fields } of outputs['lab/src/config/settings.generated.json'].groups) {
+  for (const { path } of fields) need(path.split('.').reduce((at, key) => at?.[key], rules) !== undefined, `lab/config/settings.yaml: no rule ${path}`);
+}
+for (const { id, changes = {} } of outputs['lab/src/config/scenes.generated.json'].scenes) {
+  for (const path of Object.keys(changes)) need(path.split('.').reduce((at, key) => at?.[key], rules) !== undefined, `lab/config/scenes.yaml, ${id}: no rule ${path}`);
 }
 for (const [name, value] of Object.entries(outputs)) {
-  const path = resolve(root, 'src/config', name);
+  const path = resolve(root, name);
   const expected = `${JSON.stringify(value, null, 1)}\n`;
-  if (!checkOnly) await writeFile(path, expected);
+  if (!checkOnly) {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, expected);
+  }
   else if ((await readFile(path, 'utf8').catch(() => '')) !== expected) throw new Error(`${name} is out of date. Run npm run generate:config and commit the result.`);
 }

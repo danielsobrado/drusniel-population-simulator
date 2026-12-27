@@ -1,0 +1,118 @@
+{
+ "schemaVersion": 1,
+ "scenes": [
+  {
+   "id": "three-towns",
+   "label": "Three towns on a road",
+   "description": "The pilot of the simulator. Small enough to know everybody.",
+   "scope": {
+    "type": "pilot"
+   },
+   "seed": 42,
+   "days": 510
+  },
+  {
+   "id": "conspirators",
+   "label": "A province of conspirators",
+   "description": "Grievances turn into plans more often, and the watch is slow to hear of them.",
+   "scope": {
+    "type": "state",
+    "name": "Lumeshire",
+    "most": 8
+   },
+   "seed": 11,
+   "days": 840,
+   "changes": {
+    "simulation.plots.hatchPerMonth": 0.16,
+    "simulation.plots.maxPerTown": 4,
+    "simulation.plots.secrecy.betray": 0.08
+   },
+   "open": "plots"
+  },
+  {
+   "id": "hungry-years",
+   "label": "Hungry years",
+   "description": "Rain comes when it likes, granaries spoil, and bread is dear.",
+   "scope": {
+    "type": "state",
+    "name": "Contia",
+    "most": 8
+   },
+   "seed": 5,
+   "days": 930,
+   "changes": {
+    "simulation.climate.rainfallVariability": 0.75,
+    "economy.agriculture.granarySpoilagePerMonth": 0.06,
+    "economy.food.ruralSurplusPerPersonDay": 0.12
+   }
+  },
+  {
+   "id": "bandit-roads",
+   "label": "Bandit roads",
+   "description": "Idle hands take to the roads, and caravans pay for it.",
+   "scope": {
+    "type": "state",
+    "name": "Wyrmreach",
+    "most": 8
+   },
+   "seed": 9,
+   "days": 960,
+   "changes": {
+    "economy.bandits.recruitPerUnemployed": 0.08,
+    "economy.bandits.raidPerBanditDay": 0.006
+   }
+  },
+  {
+   "id": "north",
+   "label": "Frostgard in winter",
+   "description": "Longhouses under the pines, and few roads between them.",
+   "scope": {
+    "type": "state",
+    "name": "Frostgard",
+    "most": 6
+   },
+   "seed": 3,
+   "days": 330
+  },
+  {
+   "id": "eternal-woods",
+   "label": "Towns under the great trees",
+   "description": "Elenoria, where people live long and remember longer.",
+   "scope": {
+    "type": "state",
+    "name": "Elenoria",
+    "most": 6
+   },
+   "seed": 21,
+   "days": 540
+  },
+  {
+   "id": "underdark",
+   "label": "Houses of Umbra'kor",
+   "description": "Towns below ground, with more secrets than most.",
+   "scope": {
+    "type": "state",
+    "name": "Umbra'kor",
+    "most": 6
+   },
+   "seed": 13,
+   "days": 720,
+   "changes": {
+    "simulation.plots.hatchPerMonth": 0.1
+   },
+   "open": "plots"
+  },
+  {
+   "id": "bog-towns",
+   "label": "Clans of Grukmar",
+   "description": "Orcs and goblins in the marches.",
+   "scope": {
+    "type": "state",
+    "name": "Grukmar",
+    "most": 6
+   },
+   "seed": 7,
+   "days": 630
+  }
+ ]
+}

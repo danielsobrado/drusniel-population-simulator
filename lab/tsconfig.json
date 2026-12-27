@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@drusniel/population-simulator": ["../src/library/index.ts"],
+      "@drusniel/population-simulator/worker-client": ["../src/library/worker/client.ts"]
+    }
+  },
+  "include": ["src", "tests"]
+}

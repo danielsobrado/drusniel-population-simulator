@@ -13,7 +13,10 @@
     "LICENSE",
     "README.md"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "./package-dist/worker.js",
+    "./src/library/worker/entry.ts"
+  ],
   "exports": {
     ".": {
       "types": "./package-dist/types/library/index.d.ts",
@@ -30,20 +33,20 @@
     "check:config": "node scripts/generate-config.mjs --check",
     "import:ilondar": "node scripts/import-ilondar.mjs",
     "update:libraries": "node scripts/update-libraries.mjs",
-    "dev": "npm run generate:config && vite",
-    "build": "npm run build:app",
-    "build:app": "npm run generate:config && tsc --noEmit && vite build",
+    "check:libraries": "node scripts/check-libraries.mjs",
+    "dev": "npm --prefix lab run dev",
+    "build:app": "npm --prefix lab run build",
     "build:lib": "npm run generate:config && vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json",
     "prepare": "npm run build:lib",
-    "preview": "vite preview",
+    "preview": "npm --prefix lab run preview",
     "test": "npm run generate:config && vitest run",
-    "verify": "npm run check:config && npm run test && npm run build:app && npm run build:lib",
-    "pack:check": "npm run build:lib && node scripts/verify-packed-package.mjs"
+    "test:lab": "npm --prefix lab test",
+    "verify": "npm run check:config && npm run test && npm run test:lab && npm run build:app && npm run build:lib",
+    "pack:check": "npm run build:lib && node scripts/verify-packed-package.mjs",
+    "install:lab": "npm --prefix lab install"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
-    "@types/three": "0.185.4",
-    "three": "0.187.0",
     "typescript": "7.0.2",
     "vite": "8.2.1",
     "vitest": "4.1.11",

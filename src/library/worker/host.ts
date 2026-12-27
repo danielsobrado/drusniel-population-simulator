@@ -301,6 +301,11 @@ export class SimulationHost {
     return rumoursOf(this.sim);
   }
 
+  /** The living who have heard of an event, in one town or everywhere. */
+  public hearers(eventId: string, settlementId?: string): PersonRow[] {
+    return this.rows(this.sim.state.cast.people.filter((p) => p.alive && (!settlementId || p.settlementId === settlementId) && p.knowledge.some((k) => k.eventId === eventId)));
+  }
+
   private eventView(event: HistoryEvent): EventView {
     const { state, history, stories } = this.sim;
     const people = new Map(state.cast.people.map((p) => [p.id, p]));
