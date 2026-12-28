@@ -54,6 +54,7 @@ overrides:
 
 # Ancestries of the simulator that the people library has no body for.
 # Empty this list to use revision 2 for every resident.
+materialMode: procedural
 anatomy: [orc, goblin]
 bodies: { unspecified: human, other: human, gnome: dwarf, giant: orc }
 

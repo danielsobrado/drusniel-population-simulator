@@ -47,7 +47,7 @@ export class PeopleProvider {
   }
 
   public crowd(looks: readonly CrowdLook[], copies: number): NpcCrowd {
-    return createNpcCrowd(looks, { copies, gone: 220 });
+    return createNpcCrowd(looks, { copies, gone: 220, materialMode: DRESSING.materialMode, materialOwner: this });
   }
 
   public dispose(): void {

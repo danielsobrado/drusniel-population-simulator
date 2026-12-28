@@ -10,6 +10,7 @@ import { DRESSING } from '../src/town/dressing';
 
 test('detailed town residents work at the farm, walk and leave with their simulation records', async () => {
   const provider = new PeopleProvider(1);
+  expect(DRESSING.materialMode).toBe("procedural");
   const realm = DRESSING.realms.other;
   const row = { id: 'worker', ancestry: 'human', profession: 'farmhand' } as PersonRow;
   const layout = layTown('local', [{ id: 'field', extent: { minX: -4, minZ: -3, maxX: 4, maxZ: 3 } }]);
