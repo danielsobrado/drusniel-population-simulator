@@ -25,13 +25,18 @@ export class PeopleProvider {
   public recipeOf(row: PersonRow, wish: string, realm: string): Recipe | null {
     const races = RACE_IDS as readonly string[];
     const race = races.includes(row.ancestry) ? row.ancestry : DRESSING.bodies[row.ancestry] ?? 'human';
-    const recipe = recipeOfResident({ ...row, identity: { ancestryId: races.includes(race) ? race : 'human' } }, cultureOr(wish));
-    return recipe && overridden('people', realm, recipe);
+    const recipe = recipeOfResident({ ...row, revision: 2, identity: { ancestryId: races.includes(race) ? race : 'human' } }, cultureOr(wish));
+    if (!recipe) return null;
+    const right = row.profession && DRESSING.tools[row.profession];
+    const equipped = right
+      ? { ...recipe, overrides: { wear: { right, left: 'none' } } as const }
+      : recipe;
+    return overridden('people', realm, equipped);
   }
 
   /** A few of the many without a name. */
   public strangers(town: string, wish: string, count: number): readonly Recipe[] {
-    return count > 0 ? townsfolk(town, cultureOr(wish), count) : [];
+    return count > 0 ? townsfolk(town, cultureOr(wish), count).map(recipe => ({ ...recipe, revision: 2 as const })) : [];
   }
 
   public look(recipe: Recipe, priority: 'close' | 'warm', signal: AbortSignal): Promise<CrowdLook> {

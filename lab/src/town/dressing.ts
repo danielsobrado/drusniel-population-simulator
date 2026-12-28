@@ -36,6 +36,7 @@ export interface Dressing {
   readonly lanterns: { readonly props: readonly string[]; readonly every: number };
   readonly overrides: Readonly<Record<'houses' | 'valleys' | 'stones' | 'people', Readonly<Record<string, Record<string, unknown>>>>>;
   readonly bodies: Readonly<Record<string, string>>;
+  readonly tools: Readonly<Record<string, import('@drusniel/procedural-npc').NpcWear['right']>>;
   readonly clips: Readonly<Record<string, readonly string[]>>;
   readonly quality: Readonly<Record<QualityId, Quality>>;
   readonly cavernExposure: number;

@@ -55,16 +55,22 @@ overrides:
 # Ancestries of the simulator that the people library has no body for.
 bodies: { unspecified: human, other: human, gnome: dwarf, giant: orc }
 
-# What people do at a place, by what the building is; clips of the people library, `idle` where a body has not got them.
+tools:
+  woodcutter: axe
+
+# Activity intents by destination. The library checks the equipment and nearby partners.
 clips:
   home: [idle, talk]
-  farm: [tend]
-  workshop: [hammer, tend]
-  smithy: [hammer]
-  carpentry: [hammer]
+  farm: [farm]
+  woodcutter: [wood]
+  bakery: [workshop]
+  tailor: [workshop]
+  workshop: [workshop]
+  smithy: [workshop]
+  carpentry: [workshop]
   temple: [pray]
-  tavern: [talk, idle]
-  market-stall: [talk, idle]
+  tavern: [talk, idle, greet]
+  market-stall: [sell]
   watch-post: [guard]
   garrison: [guard]
   caravan-guard: [guard]

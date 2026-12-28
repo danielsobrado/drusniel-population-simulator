@@ -1,4 +1,6 @@
 /** The people of a town in its streets: those known by name, each with their own look, and some of the many others. */
+import { TownActivities } from '@drusniel/procedural-npc/three';
+import type { NpcWear } from '@drusniel/procedural-npc';
 import type { PersonRow } from '@drusniel/population-simulator';
 import { Group, type Camera } from 'three/webgpu';
 import { DRESSING, type Quality, type Realm } from '../town/dressing';
@@ -14,6 +16,7 @@ type Member = NpcCrowd['people'][number];
 interface Inhabitant {
   readonly id: string | null;
   readonly member: Member;
+  readonly wear: NpcWear;
   readonly walker: Walker;
   readonly crowd: NpcCrowd;
 }
@@ -24,6 +27,7 @@ const STRANGER_LOOKS = 6;
 
 export class TownCrowd {
   public readonly object = new Group();
+  private readonly activities = new TownActivities();
   private readonly people: Inhabitant[] = [];
   private readonly crowds: NpcCrowd[] = [];
   private readonly aborter = new AbortController();
@@ -62,12 +66,14 @@ export class TownCrowd {
     }
     const all = [...this.buildings.values()];
     if (!person || stays.length === 0) for (let i = 0; i < 3 && all.length > 0; i += 1) at(pick(all, roll()).lot.id, 1, DRESSING.clips.other);
+    const stalls = all.filter(b => b.kind === 'market-stall' && b.lot.id !== person?.work);
+    if (stalls.length) at(pick(stalls, roll()).lot.id, 2, ['buy']);
     const tavern = all.find((b) => b.kind === 'tavern');
     at(tavern?.lot.id, 1);
     const angle = roll() * Math.PI * 2;
     const radius = PLAZA * (0.35 + roll() * 0.4);
     const well = { x: Math.sin(angle) * radius, z: Math.cos(angle) * radius };
-    stays.push({ spot: { ...well, street: Math.floor(roll() * this.town.layout.streets.filter((s) => s.parent === null).length), at: 0 }, yaw: angle + Math.PI, clips: ['talk', 'idle'], weight: 1 });
+    stays.push({ spot: { ...well, street: Math.floor(roll() * this.town.layout.streets.filter((s) => s.parent === null).length), at: 0 }, yaw: angle + Math.PI, clips: ['talk', 'idle', 'greet'], weight: 1 });
     return stays;
   }
 
@@ -111,9 +117,12 @@ export class TownCrowd {
     this.object.add(crowd);
     looks.forEach(({ who }, look) => who.forEach((person, copy) => {
       const roll = dice(`${seed}:${person?.row.id ?? `other:${this.people.length}`}:${copy}`);
+      const { dna } = looks[look].look;
+      if (!('wear' in dna)) throw new Error('Expected a resident body.');
       const member = crowd.join(look, 0, roll());
       const walker = new Walker(this.town.layout.streets, this.staysOf(person, roll, null), member.motion.pace || 1.3, roll);
-      this.people.push({ id: person?.row.id ?? null, member, walker, crowd });
+      member.yaw = walker.yaw;
+      this.people.push({ id: person?.row.id ?? null, member, walker, crowd, wear: dna.wear });
     }));
   }
 
@@ -125,6 +134,7 @@ export class TownCrowd {
       if (inhabitant.id === null) continue;
       const person = present.get(inhabitant.id);
       if (!person) {
+        this.activities.remove(inhabitant.member);
         inhabitant.crowd.leave(inhabitant.member);
         this.people.splice(this.people.indexOf(inhabitant), 1);
         continue;
@@ -137,14 +147,14 @@ export class TownCrowd {
 
   public update(seconds: number, camera: Camera): void {
     const y = this.town.height();
-    for (const { member, walker } of this.people) {
+    for (const { member, walker, wear } of this.people) {
       walker.update(seconds);
-      Object.assign(member, { x: walker.x, y, z: walker.z, yaw: walker.yaw });
-      const clips = member.motion.clips as readonly string[];
-      const clip = (clips.includes(walker.doing) ? walker.doing : 'idle') as Parameters<Member['play']>[0];
-      if (member.doing !== clip) member.play(clip);
-      member.speed = clip === 'walk' ? member.motion.pace : undefined;
+      Object.assign(member, { x: walker.x, y, z: walker.z });
+      if (walker.doing === 'walk' || member.doing === 'walk') member.yaw = walker.yaw;
+      this.activities.set(member, walker.doing, wear);
+      member.speed = walker.doing === 'walk' ? member.motion.pace : undefined;
     }
+    this.activities.step(seconds);
     for (const crowd of this.crowds) crowd.update(seconds, camera);
   }
 
@@ -159,6 +169,8 @@ export class TownCrowd {
 
   public dispose(): void {
     this.aborter.abort();
+    for (const { member } of this.people) this.activities.remove(member);
+    this.people.length = 0;
     this.crowds.forEach((c) => c.dispose());
     this.object.removeFromParent();
   }

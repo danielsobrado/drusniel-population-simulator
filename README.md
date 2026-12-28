@@ -32,6 +32,12 @@ It opens on port 5290. The first visit to a town builds its houses, which takes 
 
 You can open an Azgaar map of your own, save a simulation, share it as a link and export its people for the game. On a phone the panels slide over the town.
 
+### Resident activities
+
+The town view uses revision 2 of the procedural NPC library for named residents and passers-by. [Dressing settings](lab/config/dressing.yaml) select equipment by profession and activities by building. A farm worker with a fork digs. A free-handed worker sows and harvests. Workshops, woodcutters and temples have separate movements. Residents visit stalls, and nearby buyers and sellers face each other. Two guards stopping together can spar. These gestures do not change simulation outcomes.
+
+For visual QA, start the Lab and choose a town with farms, stalls and a guard post. Follow a named worker from People to their job, then to the well or a shop. Check that the equipped tool fits the work, both partners face each other and walking interrupts paired actions. Advance the simulation until a resident leaves or changes work. Check the old spot, then switch away and back. Repeat at low and high quality, recording the town, seed, time, resident ID and any clipping or missed transitions. Check repeated town loads for growth in worker memory and motion textures.
+
 ## The library
 
 ```ts

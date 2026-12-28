@@ -345,34 +345,45 @@
   "gnome": "dwarf",
   "giant": "orc"
  },
+ "tools": {
+  "woodcutter": "axe"
+ },
  "clips": {
   "home": [
    "idle",
    "talk"
   ],
   "farm": [
-   "tend"
+   "farm"
+  ],
+  "woodcutter": [
+   "wood"
+  ],
+  "bakery": [
+   "workshop"
+  ],
+  "tailor": [
+   "workshop"
   ],
   "workshop": [
-   "hammer",
-   "tend"
+   "workshop"
   ],
   "smithy": [
-   "hammer"
+   "workshop"
   ],
   "carpentry": [
-   "hammer"
+   "workshop"
   ],
   "temple": [
    "pray"
   ],
   "tavern": [
    "talk",
-   "idle"
+   "idle",
+   "greet"
   ],
   "market-stall": [
-   "talk",
-   "idle"
+   "sell"
   ],
   "watch-post": [
    "guard"
