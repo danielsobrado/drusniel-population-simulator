@@ -339,6 +339,10 @@
   "stones": {},
   "people": {}
  },
+ "anatomy": [
+  "orc",
+  "goblin"
+ ],
  "bodies": {
   "unspecified": "human",
   "other": "human",

@@ -16,7 +16,15 @@ test('detailed town residents work at the farm, walk and leave with their simula
   const town = new TownCrowd(provider, { id: 't', name: 'Town', realmId: 'other', realm, layout, height: () => 0 },
     layout.lots.map(lot => ({ lot, kind: 'farm' })));
   try {
-    expect(provider.strangers('Town', realm.culture, 1)[0]).toMatchObject({ revision: 2 });
+    for (const [ancestry, race, revision] of [['goblin','goblin',3], ['orc','orc',3], ['giant','orc',3], ['human','human',2]] as const) {
+      expect(provider.recipeOf({ ...row, ancestry }, realm.culture, 'other')).toMatchObject({ race, revision });
+    }
+    const strangers = provider.strangers('Town', realm.culture, 8);
+    expect(strangers).toHaveLength(8);
+    for (const stranger of strangers) {
+      const recipe = normalizeNpcRecipe(stranger as NpcRecipeInput);
+      expect(recipe.revision).toBe(DRESSING.anatomy.includes(recipe.race) ? 3 : 2);
+    }
     expect(provider.recipeOf({ ...row, profession: 'woodcutter' }, realm.culture, 'other')).toMatchObject({ overrides: { wear: { right: 'axe' } } });
     vi.spyOn(provider, 'look').mockImplementation(async recipe => {
       expect(recipe).toMatchObject({ npcId: row.id, revision: 2 });
