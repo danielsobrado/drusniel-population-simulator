@@ -29,6 +29,7 @@ export class TownCrowd {
   public readonly object = new Group();
   private readonly activities = new TownActivities();
   private readonly people: Inhabitant[] = [];
+  private readonly detail?: import('@drusniel/procedural-npc/three').ResidentDetail;
   private readonly crowds: NpcCrowd[] = [];
   private readonly aborter = new AbortController();
   private readonly buildings = new Map<string, { readonly lot: Lot; readonly kind: string }>();
@@ -38,6 +39,7 @@ export class TownCrowd {
     private readonly town: { readonly id: string; readonly name: string; readonly realmId: string; readonly realm: Realm; readonly layout: TownLayout; readonly height: () => number },
     lots: Iterable<{ readonly lot: Lot; readonly kind: string }>
   ) {
+    if (DRESSING.dialogueEnabled) this.detail=provider.details();
     this.setLots(lots);
   }
 
@@ -97,31 +99,35 @@ export class TownCrowd {
       const batch = orders.slice(i, i + BATCH);
       const looks = await Promise.all(batch.map(async ({ recipe, who }) => {
         try {
-          return { look: await this.provider.look(recipe, i === 0 ? 'close' : 'warm', signal), who };
+          return { recipe, look: await this.provider.look(recipe, i === 0 ? 'close' : 'warm', signal), who };
         } catch (error) {
           if (!signal.aborted) console.warn('A body could not be built', error);
           return null;
         }
       }));
       if (signal.aborted) return;
-      this.admit(looks.filter((l): l is { look: CrowdLook; who: (PlannedPerson | null)[] } => l !== null), id);
+      this.admit(looks.filter((l): l is { recipe: Recipe; look: CrowdLook; who: (PlannedPerson | null)[] } => l !== null), id);
       done += batch.length;
       onProgress(done, orders.length);
     }
   }
 
-  private admit(looks: readonly { readonly look: CrowdLook; readonly who: readonly (PlannedPerson | null)[] }[], seed: string): void {
+  private admit(looks: readonly { readonly recipe: Recipe; readonly look: CrowdLook; readonly who: readonly (PlannedPerson | null)[] }[], seed: string): void {
     if (looks.length === 0) return;
     const crowd = this.provider.crowd(looks.map((l) => l.look), Math.max(...looks.map((l) => l.who.length)));
     this.crowds.push(crowd);
     this.object.add(crowd);
-    looks.forEach(({ who }, look) => who.forEach((person, copy) => {
+    looks.forEach(({ who, recipe }, look) => who.forEach((person, copy) => {
       const roll = dice(`${seed}:${person?.row.id ?? `other:${this.people.length}`}:${copy}`);
       const { dna } = looks[look].look;
       if (!('wear' in dna)) throw new Error('Expected a resident body.');
       const member = crowd.join(look, 0, roll());
       const walker = new Walker(this.town.layout.streets, this.staysOf(person, roll, null), member.motion.pace || 1.3, roll);
       member.yaw = walker.yaw;
+      if ('npcId' in recipe) this.detail?.watch({
+        member,recipe,parent:crowd,id:person?.row.id ?? recipe.npcId+'-'+copy,
+        ground:()=>({height:this.town.height(),normal:[0,1,0]})
+      });
       this.people.push({ id: person?.row.id ?? null, member, walker, crowd, wear: dna.wear });
     }));
   }
@@ -135,6 +141,7 @@ export class TownCrowd {
       const person = present.get(inhabitant.id);
       if (!person) {
         this.activities.remove(inhabitant.member);
+        this.detail?.remove(inhabitant.member);
         inhabitant.crowd.leave(inhabitant.member);
         this.people.splice(this.people.indexOf(inhabitant), 1);
         continue;
@@ -155,7 +162,15 @@ export class TownCrowd {
       member.speed = walker.doing === 'walk' ? member.motion.pace : undefined;
     }
     this.activities.step(seconds);
+    this.detail?.update(seconds,camera);
     for (const crowd of this.crowds) crowd.update(seconds, camera);
+  }
+
+  private selection:string|null=null;
+  public select(id:string|null):void {
+    if (this.selection===id) return;
+    this.selection=id;
+    this.detail?.select(id===null?undefined:this.people.find(p=>p.id===id)?.member);
   }
 
   public placeOf(id: string): { readonly x: number; readonly y: number; readonly z: number } | null {
@@ -168,6 +183,7 @@ export class TownCrowd {
   }
 
   public dispose(): void {
+    this.detail?.dispose();
     this.aborter.abort();
     for (const { member } of this.people) this.activities.remove(member);
     this.people.length = 0;

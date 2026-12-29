@@ -301,6 +301,8 @@ export class TownScene {
   }
 
   /** Where a pin for somebody or some building belongs. */
+  public selectResident(id:string|null):void { this.crowd?.select(id); }
+
   public placeOf(id: string): { readonly x: number; readonly y: number; readonly z: number } | null {
     const standing = this.standing.get(id);
     if (standing) {

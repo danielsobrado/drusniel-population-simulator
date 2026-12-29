@@ -50,3 +50,18 @@ test('detailed town residents work at the farm, walk and leave with their simula
     provider.dispose();
   }
 });
+
+test('realism opts in by mapped race without changing other recipes', () => {
+  const provider=new PeopleProvider(1);
+  const races=DRESSING.realismRaces as string[];
+  const previous=races.slice();
+  try {
+    races.push('orc');
+    const row={id:'preview',ancestry:'giant',profession:'farmhand'} as PersonRow;
+    expect(provider.recipeOf(row,DRESSING.realms.other.culture,'other')).toMatchObject({revision:4,race:'orc'});
+    expect(provider.recipeOf({...row,ancestry:'human'},DRESSING.realms.other.culture,'other')).toMatchObject({revision:2});
+  } finally {
+    races.splice(0,races.length,...previous);
+    provider.dispose();
+  }
+});

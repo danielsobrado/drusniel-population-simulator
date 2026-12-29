@@ -298,6 +298,7 @@ export class TownStage {
       this.timer.update(now);
       const seconds = Math.min(0.1, this.timer.getDelta());
       if (!this.visible || !this.ready || !this.providers || !this.town) return;
+      this.town.selectResident(this.followed);
       if (this.followed) {
         const place = this.town.placeOf(this.followed);
         if (place) {

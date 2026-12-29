@@ -68,6 +68,8 @@ const outputs = {
 };
 const rules = { simulation, society, economy };
 for (const name of ['dressing', 'scenes', 'settings']) outputs[`lab/src/config/${name}.generated.json`] = await read(name, 'lab/config');
+const {realismRaces,dialogueEnabled}=outputs["lab/src/config/dressing.generated.json"];
+need(Array.isArray(realismRaces) && realismRaces.every(r=>["human","elf","darkElf","dwarf","goblin","orc"].includes(r)) && typeof dialogueEnabled==="boolean","Invalid NPC realism settings");
 for (const { fields } of outputs['lab/src/config/settings.generated.json'].groups) {
   for (const { path } of fields) need(path.split('.').reduce((at, key) => at?.[key], rules) !== undefined, `lab/config/settings.yaml: no rule ${path}`);
 }
