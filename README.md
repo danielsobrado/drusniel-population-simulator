@@ -112,4 +112,4 @@ More of it: [all of Ilondar](https://www.drusniel.com/en/category/ilondar/) and 
 
 This is a port of the Python World Simulator in `drusniel-world-builder`; [what differs](docs/library.md#what-differs-from-the-first-engine) is in the guide.
 
-MIT for the code; the map and the Lab are covered in [LICENSE-LAB.md](LICENSE-LAB.md).
+CC BY-NC-ND 4.0 for the code; the map and the Lab are covered in [LICENSE-LAB.md](LICENSE-LAB.md).
