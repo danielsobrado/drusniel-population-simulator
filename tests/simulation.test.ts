@@ -116,3 +116,10 @@ test('changed settings reach the simulation, and only the new one', () => {
   other.step(360);
   expect(sumOf(other.state.settlements, (s) => s.births)).toBeGreaterThan(0);
 });
+
+test.each([1212, 7, 99])('nobody starts with a wedding to come: seed %i', (seed) => {
+  const sim = Simulation.create(ilondar(), { seed, scope: { type: 'delved' } });
+  const weddings = sim.state.cast.relationships.filter((tie) => tie.kind === 'spouse').map((tie) => tie.since);
+  expect(weddings.length).toBeGreaterThan(0);
+  expect(Math.max(...weddings)).toBeLessThanOrEqual(0);
+});

@@ -10,6 +10,7 @@ import { plotting, type Plot } from '../plots/types';
 import { compare, type Comparison } from '../simulation/compare';
 import type { Intervention } from '../simulation/interventions';
 import { readyRules, withSettings } from '../simulation/rules';
+import type { Evidence } from '../simulation/reckoning';
 import type { Scope } from '../simulation/scope';
 import { Simulation, type SimulationSave, type Snapshot } from '../simulation/session';
 import type { CalendarDate, Frame, HistoryEvent, HistoryPoint, Journey, Person, Route, SettlementState } from '../simulation/types';
@@ -31,6 +32,8 @@ export interface WorldView {
 }
 
 export interface CreateOptions {
+  /** Kept through saving and loading, for telling scenarios apart. */
+  readonly id?: string;
   readonly scope?: Scope;
   readonly seed?: number;
   readonly name?: string;
@@ -52,6 +55,7 @@ export interface TownRow {
 }
 
 export interface Overview {
+  readonly id: string;
   readonly name: string;
   readonly seed: number;
   readonly scope: Scope;
@@ -174,14 +178,14 @@ export class SimulationHost {
   }
 
   public overview(): Overview {
-    const { state, history, name, seed, scope, checksum } = this.sim;
+    const { id, state, history, name, seed, scope, checksum } = this.sim;
     const alive = state.cast.people.filter((p) => p.alive);
     const named = countBy(alive, (p) => p.settlementId);
     const outlaws = countBy(alive.filter((p) => p.role === 'outlaw'), (p) => p.settlementId);
     const plots = countBy((state.plots ?? []).filter(plotting), (p) => p.settlementId);
     const journeys = state.travel.journeys.filter(underWay);
     return {
-      name, seed, scope, checksum,
+      id, name, seed, scope, checksum,
       date: state.date,
       population: sumOf(state.settlements, (s) => s.population),
       inTransit: state.history.at(-1)?.inTransit ?? 0,
@@ -342,9 +346,20 @@ export class SimulationHost {
     return { events, overview: this.overview() };
   }
 
+  /** Gives the roads their camps of named outlaws, and settles what the player has done to people. */
+  public outlaws(told: { readonly slain?: readonly string[]; readonly evidence?: readonly Evidence[] } = {}): { readonly events: readonly HistoryEvent[]; readonly overview: Overview } {
+    const events = this.sim.outlaws(told);
+    return { events, overview: this.overview() };
+  }
+
+  /** The camps alone. */
   public foundCamps(): Overview {
-    this.sim.outlaws();
-    return this.overview();
+    return this.outlaws().overview;
+  }
+
+  /** The player has met these people. */
+  public meet(personIds: readonly string[]): readonly HistoryEvent[] {
+    return this.sim.meet(personIds);
   }
 
   /** Keeps this moment to come back to or to compare with. */

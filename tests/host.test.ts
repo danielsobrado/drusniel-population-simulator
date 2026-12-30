@@ -61,3 +61,24 @@ test('a page can follow a simulation through a worker', async () => {
   await sim.load(await sim.save());
   sim.dispose();
 });
+
+test('a game can tell it whom the player has slain and met', () => {
+  const host = new SimulationHost();
+  host.loadWorld(map, { mapId: 'ilondar-2026', name: 'Ilondar' });
+  expect(host.create({ id: 'world-below', seed: 1212 }).id).toBe('world-below');
+  host.foundCamps();
+  const living = host.people().filter(({ alive }) => alive);
+  const [met] = living.map(({ id }) => id);
+  const slain = living.find(({ id, role }) => role === 'outlaw' && id !== met)?.id as string;
+  expect(host.meet([met]).map(({ participants: [{ personId }] }) => personId)).toEqual([met]);
+  expect(host.meet([met])).toEqual([]);
+  const { events } = host.outlaws({ slain: [slain], evidence: [{ person: slain, trace: 1 }] });
+  expect(events.some(({ participants }) => participants.some(({ personId }) => personId === slain))).toBe(true);
+
+  const again = new SimulationHost();
+  again.loadWorld(map, { mapId: 'ilondar-2026', name: 'Ilondar' });
+  expect(again.load(structuredClone(host.save())).id).toBe('world-below');
+  again.step(30);
+  expect(again.person(slain).row.alive).toBe(false);
+  expect(again.meet([met])).toEqual([]);
+});

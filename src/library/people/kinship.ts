@@ -25,10 +25,11 @@ function householdTies(ties: Ties, members: readonly Person[], kind: string, con
   if (kind === 'multigenerational' && grown.length >= 2 && ageOf(grown[0], 0, config) >= 60) [elder, ...grown] = grown;
   const couple = grown.slice(0, 2);
   const fits = couple.length === 2 && couple[0].sex !== couple[1].sex && Math.abs(couple[0].birthDay - couple[1].birthDay) <= 15 * year;
-  if (COUPLES.includes(kind) && fits) {
-    const of18 = (maxBy(couple, (p) => p.birthDay) as Person).birthDay + config.marryFromAge * year;
+  /** The day the younger comes of age. Working people may still be too young on day 0, and nobody starts with a wedding to come. */
+  const ofAge = fits ? (maxBy(couple, (p) => p.birthDay) as Person).birthDay + config.marryFromAge * year : Infinity;
+  if (COUPLES.includes(kind) && ofAge <= 0) {
     const firstChild = children.length > 0 ? Math.min(...children.map((c) => c.birthDay)) : 0;
-    ties.add('spouse', couple[0].id, couple[1].id, Math.max(Math.min(firstChild - year, of18 + year), of18), 'generated');
+    ties.add('spouse', couple[0].id, couple[1].id, Math.max(Math.min(firstChild - year, ofAge + year), ofAge), 'generated');
   }
   if (elder && grown.length > 0 && grown[0].birthDay - elder.birthDay >= gap) ties.add('parent', elder.id, grown[0].id, grown[0].birthDay, 'generated');
   if (!FAMILIES.includes(kind)) return;

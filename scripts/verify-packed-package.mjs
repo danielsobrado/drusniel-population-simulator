@@ -7,9 +7,14 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const place = mkdtempSync(join(tmpdir(), 'population-simulator-'));
-const npm = (args, cwd) => execFileSync('npm', args, { cwd, encoding: 'utf8', shell: process.platform === 'win32' });
+const windows = process.platform === 'win32';
+// Windows runs npm through its shell, which splits at spaces.
+const quoted = (path) => (windows ? `"${path}"` : path);
+const npm = (args, cwd) => execFileSync('npm', args, { cwd, encoding: 'utf8', shell: windows });
 try {
-  const [{ filename, files, unpackedSize }] = JSON.parse(npm(['pack', '--json', '--ignore-scripts', '--pack-destination', `"${place}"`], root));
+  const packed = npm(['pack', '--json', '--ignore-scripts', '--pack-destination', quoted(place)], root);
+  // Some versions of npm print what `prepare` says before it.
+  const [{ filename, files, unpackedSize }] = JSON.parse(packed.slice(packed.search(/^\[\s*\{/m)));
   const stray = files.map((f) => f.path).filter((path) => path.startsWith('lab/') || path.startsWith('tests/'));
   if (stray.length > 0) throw new Error(`The package carries ${stray.join(', ')}`);
   writeFileSync(join(place, 'package.json'), JSON.stringify({ name: 'try-it', private: true, type: 'module' }));
