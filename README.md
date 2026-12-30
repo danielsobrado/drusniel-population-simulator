@@ -110,6 +110,6 @@ More of it: [all of Ilondar](https://www.drusniel.com/en/category/ilondar/) and 
 
 `config/` holds every number of the simulation and `lab/config/` those of the Lab. `src/library/` is written by hand, except `src/config/*.generated.json`, which `npm run generate:config` makes from the YAML.
 
-This is a port of the Python World Simulator in `drusniel-world-builder`; [what differs](docs/library.md#what-differs-from-the-first-engine) is in the guide.
+This began as a port of the Python World Simulator in `drusniel-world-builder`, whose rules are frozen since 2026-12-30: rules change here only; [what differs](docs/library.md#what-differs-from-the-first-engine) is in the guide.
 
 CC BY-NC-ND 4.0 for the code; the map and the Lab are covered in [LICENSE-LAB.md](LICENSE-LAB.md).
