@@ -57,14 +57,24 @@ function peoplesOf(own, ancestries, profiles) {
   };
 }
 
-const [world, npc, pilot, simulation, naming, society, economy, plots, ilondar, { ancestries }, { profiles }] = await Promise.all(
-  ['world', 'npc-population', 'pilot-selection', 'simulation', 'names', 'society', 'economy', 'plots', 'ilondar', 'ancestries', 'cultural-behavior'].map((name) => read(name))
+function checkTalk({ model, reply, conversation, storage, caches }) {
+  for (const [name, value] of Object.entries({ 'model.downloadMB': model.downloadMB, 'model.memoryMB': model.memoryMB, 'reply.maxTokens': reply.maxTokens, 'reply.stallSeconds': reply.stallSeconds, 'conversation.history': conversation.history, 'conversation.longest': conversation.longest })) {
+    need(Number.isFinite(value) && value > 0, `talk: ${name} must be a number above 0`);
+  }
+  need(model.id && storage.enabled && storage.downloaded && caches.length > 0, 'talk: the model, its caches and both storage keys need names');
+}
+
+const [world, npc, pilot, simulation, naming, society, economy, plots, ilondar, talk, { ancestries }, { profiles }] = await Promise.all(
+  ['world', 'npc-population', 'pilot-selection', 'simulation', 'names', 'society', 'economy', 'plots', 'ilondar', 'talk', 'ancestries', 'cultural-behavior'].map((name) => read(name))
 );
 checkClasses(world.classification, npc);
+checkTalk(talk);
 simulation.people.naming = naming;
 simulation.plots = plots;
 const outputs = {
-  'src/config/simulator.generated.json': { world, npc, pilot, rules: { simulation, society, economy, peoples: peoplesOf(ilondar, ancestries, profiles) } }
+  'src/config/simulator.generated.json': { world, npc, pilot, rules: { simulation, society, economy, peoples: peoplesOf(ilondar, ancestries, profiles) } },
+  // Apart, so that nobody loads it who does not talk.
+  'src/config/talk.generated.json': talk
 };
 const rules = { simulation, society, economy };
 for (const name of ['dressing', 'scenes', 'settings']) outputs[`lab/src/config/${name}.generated.json`] = await read(name, 'lab/config');

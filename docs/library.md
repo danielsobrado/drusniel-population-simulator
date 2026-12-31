@@ -34,6 +34,38 @@ await sim.create({ seed: 42 });
 const { overview } = await sim.step(30);
 ```
 
+## Talking with people
+
+`ask` answers in set sentences. `@drusniel/population-simulator/talk` lets a language model in the browser speak for somebody instead,
+through [WebLLM](https://github.com/mlc-ai/web-llm). Whoever uses it installs `@mlc-ai/web-llm` beside the library and starts the
+worker; no one else loads any of it.
+
+```ts
+// talk.worker.ts
+import '@drusniel/population-simulator/talk-worker';
+```
+
+```ts
+import { createTalkEngine, TALK_CONFIG, talkNotice, talkPerson, TalkSession, TalkStore } from '@drusniel/population-simulator/talk';
+
+const store = new TalkStore({ config: TALK_CONFIG });
+const session = new TalkSession({
+  person: talkPerson(await sim.person(id)), config: TALK_CONFIG, store,
+  createEngine: () => createTalkEngine(new Worker(new URL('./talk.worker.ts', import.meta.url), { type: 'module' })),
+  onChange: ({ lines, speaking }) => draw(lines, speaking, talkNotice(session, TALK_CONFIG))
+});
+await session.start(); // stops at `consent` until the model is here; then `agree()`, `say(text)` and `close()`
+```
+
+- **Off until it is turned on.** `store.enabled` is the setting. The worker starts only once somebody has agreed to the download, or
+  the model is here, and `close()` ends it with all its memory.
+- **It only talks.** Nothing of it reaches the simulation, so the same seed gives the same history whoever talks. Show its words as text,
+  never as markup.
+- **Allowed facts only.** The prompt reads the fields that `personFacts` names. A person's record also holds their plots and what they
+  would not tell, so a new fact is a line there and something they would say of themselves.
+- **Its numbers and words** are `config/talk.yaml`: the model, the limits, the prompt, and what the setting and the notices say. The
+  download's size is worked out from the model's weights, not measured.
+
 ## Rules
 
 Every number is in `config/*.yaml`. `create({ changes })` changes some by their path, such as

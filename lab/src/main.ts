@@ -5,6 +5,7 @@ import { SCENES } from './app/config';
 import { Lab } from './app/Lab';
 import { fromHash } from './app/share';
 import type { StageOptions } from './scene/TownStage';
+import { Talk } from './talk/Talk';
 import { DRESSING, type QualityId } from './town/dressing';
 import { Shell, stageCode } from './ui/Shell';
 
@@ -29,7 +30,7 @@ async function start(): Promise<void> {
     const answer = await fetch(`${import.meta.env.BASE_URL}ilondar.map.json`);
     if (!answer.ok) throw new Error(`The map did not load (${answer.status})`);
     if (!(await lab.open(await answer.text()))) throw new Error(lab.error);
-    const shell = new Shell(lab, app, firstOptions());
+    const shell = new Shell(lab, app, firstOptions(), new Talk());
     const shared = fromHash(location.hash);
     const begun = shared ? await lab.begin(shared) : false;
     if (!begun) {

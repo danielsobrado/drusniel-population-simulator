@@ -58,6 +58,8 @@ h3 { margin: 18px 0 6px; font-size: var(--text-title); font-weight: 600; }
 .detail-head h2 { flex: 1; overflow: hidden; margin: 0; font-size: 16px; font-weight: 640; text-overflow: ellipsis; white-space: nowrap; }
 .lead { margin: 6px 0; font-size: calc(var(--text) + 1px); line-height: 1.5; }
 .speech { margin: 6px 0; padding: 10px 12px; border-radius: 4px 12px 12px; background: var(--raised); line-height: 1.5; }
+.speech.is-mine { margin-left: 28px; border-radius: 12px 4px 12px 12px; background: var(--accent-soft); }
+.talk-progress { width: 100%; accent-color: var(--accent); }
 .ask { display: flex; gap: 6px; }
 .ask input { flex: 1; }
 .plain { display: grid; gap: 6px; }

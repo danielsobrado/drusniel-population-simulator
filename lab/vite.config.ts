@@ -15,6 +15,7 @@ export default defineConfig({
     dedupe: ['three'],
     alias: [
       { find: /^@drusniel\/population-simulator$/, replacement: library('index.ts') },
+      { find: /^@drusniel\/population-simulator\/talk$/, replacement: library('talk/index.ts') },
       { find: /^@drusniel\/population-simulator\/worker-client$/, replacement: library('worker/client.ts') }
     ]
   },

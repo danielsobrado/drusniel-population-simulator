@@ -23,11 +23,14 @@ try {
   writeFileSync(join(place, 'play.mjs'), `
 import { readFileSync } from 'node:fs';
 import { SimulationHost } from '@drusniel/population-simulator';
+import { TALK_CONFIG, talkMessages, talkPerson } from '@drusniel/population-simulator/talk';
 const host = new SimulationHost();
 host.loadWorld(readFileSync('map.json', 'utf8'));
 const { towns } = host.create({ seed: 42 });
 const { overview } = host.step(30);
 if (towns.length === 0 || overview.date.day !== 30) throw new Error('The month was not played');
+const view = host.person(host.people(towns[0].id)[0].id);
+if (talkMessages({ person: talkPerson(view), history: [], said: 'Hello', config: TALK_CONFIG }).length !== 2) throw new Error('Nobody can be talked with');
 console.log(\`\${towns.length} towns, day \${overview.date.day}\`);
 `);
   console.log(`${filename}: ${files.length} files, ${Math.round(unpackedSize / 1024)} KB`);

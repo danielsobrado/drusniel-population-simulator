@@ -2,9 +2,11 @@
 import { Lab } from '../app/Lab';
 import { GROUPS, SCENES, type Field } from '../app/config';
 import type { StageOptions } from '../scene/TownStage';
+import type { Talk } from '../talk/Talk';
 import { DRESSING, type HourId, type QualityId } from '../town/dressing';
 import { count, h, icon, plural, segmented, words } from './dom';
 import type { Panel } from './Panels';
+import { talkSettings } from './talkSettings';
 
 export interface LibraryLine {
   readonly name: string;
@@ -24,7 +26,7 @@ export interface Choices {
 /** Days into a year at which a simulation of one's own opens. */
 const EARLY_SUMMER = 150;
 
-type Part = 'scenes' | 'rules' | 'look' | 'moments';
+type Part = 'scenes' | 'rules' | 'settings' | 'moments';
 
 export class WorldPanel implements Panel {
   private part: Part = 'scenes';
@@ -33,7 +35,7 @@ export class WorldPanel implements Panel {
   public choices: Choices | null = null;
   public onOptions: (options: StageOptions) => void = () => undefined;
 
-  public constructor(private readonly lab: Lab, public options: StageOptions) {
+  public constructor(private readonly lab: Lab, public options: StageOptions, private readonly talk: Talk) {
     lab.on('start', () => {
       for (const path of Object.keys(this.draft)) delete this.draft[path];
       this.comparison = null;
@@ -41,11 +43,11 @@ export class WorldPanel implements Panel {
   }
 
   public async render(refresh: () => void): Promise<HTMLElement[]> {
-    const parts = segmented('World', [{ id: 'scenes', label: 'Scenes' }, { id: 'rules', label: 'Rules' }, { id: 'look', label: 'Look' }, { id: 'moments', label: 'Moments' }], this.part, (id) => {
+    const parts = segmented('World', [{ id: 'scenes', label: 'Scenes' }, { id: 'rules', label: 'Rules' }, { id: 'settings', label: 'Settings' }, { id: 'moments', label: 'Moments' }], this.part, (id) => {
       this.part = id as Part;
       refresh();
     });
-    const body = { scenes: () => this.scenes(), rules: () => this.rules(refresh), look: () => this.look(refresh), moments: () => this.kept(refresh) }[this.part]();
+    const body = await { scenes: () => this.scenes(), rules: () => this.rules(refresh), settings: () => this.settings(refresh), moments: () => this.kept(refresh) }[this.part]();
     return [parts, ...body];
   }
 
@@ -94,20 +96,22 @@ export class WorldPanel implements Panel {
     return [h('div.panel-scroll', {}, ...GROUPS.map((g) => h('section', {}, h('h3', {}, g.label), ...g.fields.map(field))), ...usual), bar];
   }
 
-  private look(refresh: () => void): HTMLElement[] {
+  private async settings(refresh: () => void): Promise<HTMLElement[]> {
     const { options, choices } = this;
     const set = (changes: Partial<StageOptions>): void => {
       this.options = { ...options, ...changes };
       this.onOptions(this.options);
       refresh();
     };
-    if (!choices) return [h('div.panel-scroll', {}, h('p.empty', {}, 'The libraries are still loading, or this browser cannot draw the towns.'))];
+    const talk = await talkSettings(this.talk, refresh);
+    if (!choices) return [h('div.panel-scroll', {}, h('p.empty', {}, 'The libraries are still loading, or this browser cannot draw the towns.'), ...talk)];
     return [h('div.panel-scroll', {},
       h('h3', {}, 'Time of day'), segmented('Time of day', Object.entries(DRESSING.hours).map(([id, { label }]) => ({ id, label })), options.hour, (hour) => set({ hour: hour as HourId })),
       h('h3', {}, 'Finish of the houses'), segmented('Finish of the houses', choices.looks, options.look, (look) => set({ look })),
       h('h3', {}, 'Picture'), h('div.chips', { role: 'group', 'aria-label': 'Picture' }, ...choices.styles.map((id) => h('button.chip', { 'aria-pressed': String(id === options.style), onclick: () => set({ style: id }) }, words(id)))),
       h('h3', {}, 'Detail'), segmented('Detail', Object.keys(DRESSING.quality).map((id) => ({ id, label: words(id) })), options.quality, (quality) => set({ quality: quality as QualityId })),
       h('p.meta', {}, `${DRESSING.quality[options.quality].buildings} buildings and up to ${DRESSING.quality[options.quality].named} known people. Drawn with ${choices.backend}.`),
+      ...talk,
       h('h3', {}, 'Libraries'),
       ...choices.libraries.map(({ name, version, offers, missing }) => h('div.library', {}, h('p', {}, h('strong', {}, name), ` ${version}`), h('p.row-meta', {}, offers),
         missing.length === 0 ? h('p.row-meta', {}, 'Has all that the towns ask for.') : h('details', {}, h('summary', {}, `${plural(missing.length, 'wish', 'wishes')} met by something else`), h('ul.plain', {}, ...missing.map((m) => h('li', {}, m)))))))];

@@ -11,3 +11,4 @@ for (const name of ['three', ...readdirSync(new URL('lab/node_modules/@drusniel/
     if (existsSync(from)) copyFileSync(from, new URL(`${name.replace('@drusniel/', '')}-${file}`, out));
   }
 }
+for (const [name, file] of [['@mlc-ai/web-llm', 'LICENSE'], ['loglevel', 'LICENSE-MIT']]) copyFileSync(new URL(`node_modules/${name}/${file}`, root), new URL(`${name.replace('@mlc-ai/', '')}-${file}`, out));

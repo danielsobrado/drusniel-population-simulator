@@ -23,10 +23,10 @@ npm run dev
 
 It opens on port 5290. The first visit to a town builds its houses, which takes a while; they are kept in the browser after that.
 
-- **World**: eight scenes, the rules as sliders, the look of the picture, and moments kept to compare: *what would have happened without the change?*
+- **World**: eight scenes, the rules as sliders, settings for the picture and for talk, and moments kept to compare: *what would have happened without the change?*
 - **News**: the chronicle of a town, and what is talked about. A rumour shows its way over the map and who has heard it.
 - **Plots**: who plans what, how ready they are and how much is suspected. Those in it, and their target, are marked in the town.
-- **People**: the life of everybody known by name. Ask them something, or go to them in the street.
+- **People**: the life of everybody known by name. Ask them something, or go to them in the street. With *Talk to townspeople* switched on under World, Settings, you can also talk freely: a language model in your browser answers from what is recorded of them. It needs WebGPU and, once you agree, a download of about 1 GB; what is said changes nothing in the simulation.
 - **Town**: figures over the years, what is lacking, work and prices, and *what if* the granary spoils or the tavern burns.
 - **The strip below** holds all plots and the great events; click one to open it. Space lets time pass, `m` switches between town and map.
 

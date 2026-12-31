@@ -1,5 +1,6 @@
 /** The sheets beside the town, or over it on a phone, and which of them is open. */
 import type { Lab } from '../app/Lab';
+import type { Talk } from '../talk/Talk';
 import { h, icon, iconButton, type IconName } from './dom';
 import { NewsPanel } from './NewsPanel';
 import { PeoplePanel } from './PeoplePanel';
@@ -39,10 +40,10 @@ export class Panels {
   private drawing = 0;
   public onChange: () => void = () => undefined;
 
-  public constructor(private readonly lab: Lab, private readonly shell: HTMLElement, public readonly world: WorldPanel) {
+  public constructor(private readonly lab: Lab, private readonly shell: HTMLElement, public readonly world: WorldPanel, private readonly talk: Talk) {
     this.news = new NewsPanel(lab);
     this.plots = new PlotsPanel(lab);
-    this.people = new PeoplePanel(lab);
+    this.people = new PeoplePanel(lab, talk);
     this.town = new TownPanel(lab);
     shell.append(this.worldSheet, this.sheet, this.tabs);
     new Sheet(shell, shell.querySelectorAll<HTMLElement>('.sheet-handle'), () => this.toggle(null));
@@ -53,6 +54,7 @@ export class Panels {
     lab.on('moments', () => this.refreshWorld());
     lab.on('start', () => this.refreshWorld());
     lab.on('detail', () => this.follow());
+    talk.store.subscribe(() => this.refreshWorld());
     this.mark();
   }
 
@@ -69,6 +71,7 @@ export class Panels {
       this.current = id;
       this.trail = [];
       this.lab.detail = null;
+      this.talk.end();
       this.refresh();
       this.onChange();
     }

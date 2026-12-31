@@ -15,7 +15,9 @@
   ],
   "sideEffects": [
     "./package-dist/worker.js",
-    "./src/library/worker/entry.ts"
+    "./src/library/worker/entry.ts",
+    "./package-dist/talk-worker.js",
+    "./src/library/talk/worker.ts"
   ],
   "exports": {
     ".": {
@@ -26,7 +28,12 @@
     "./worker-client": {
       "types": "./package-dist/types/library/worker/client.d.ts",
       "import": "./package-dist/worker-client.js"
-    }
+    },
+    "./talk": {
+      "types": "./package-dist/types/library/talk/index.d.ts",
+      "import": "./package-dist/talk.js"
+    },
+    "./talk-worker": "./package-dist/talk-worker.js"
   },
   "scripts": {
     "generate:config": "node scripts/generate-config.mjs",
@@ -48,7 +55,16 @@
     "pack:check": "npm run build:lib && node scripts/verify-packed-package.mjs",
     "install:lab": "npm --prefix lab install"
   },
+  "peerDependencies": {
+    "@mlc-ai/web-llm": "0.2.89"
+  },
+  "peerDependenciesMeta": {
+    "@mlc-ai/web-llm": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@mlc-ai/web-llm": "0.2.89",
     "@types/node": "^24.19.5",
     "gh-pages": "^6.3.0",
     "typescript": "7.0.2",

@@ -3,6 +3,7 @@ import type { PlotView, Rumour, SimulationSave } from '@drusniel/population-simu
 import { DEFAULT_CONFIG, plotting } from '@drusniel/population-simulator';
 import { MONTH, YEAR, type Lab } from '../app/Lab';
 import { toHash } from '../app/share';
+import type { Talk } from '../talk/Talk';
 import { WorldMap } from '../map/WorldMap';
 import type { Pin, StageOptions, TownStage } from '../scene/TownStage';
 import { realmOf } from '../town/dressing';
@@ -39,11 +40,11 @@ export class Shell {
   private plots: readonly PlotView[] = [];
   private hidden = 0;
 
-  public constructor(private readonly lab: Lab, host: HTMLElement, options: StageOptions) {
+  public constructor(private readonly lab: Lab, host: HTMLElement, options: StageOptions, talk: Talk) {
     const viewport = h('main.viewport', {}, this.mapHost, this.townHost, this.stageTitle, this.rail, this.progress);
     this.element.append(this.topbar(), viewport);
-    this.world = new WorldPanel(lab, options);
-    this.panels = new Panels(lab, this.element, this.world);
+    this.world = new WorldPanel(lab, options, talk);
+    this.panels = new Panels(lab, this.element, this.world, talk);
     this.element.append(this.clock, this.note, this.menu);
     host.replaceChildren(this.element);
     this.map = new WorldMap(this.mapHost, (id) => {
